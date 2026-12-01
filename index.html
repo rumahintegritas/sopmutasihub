@@ -2211,10 +2211,16 @@
                 0, headH * scale, totalW * scale, bodySliceH * scale
               );
 
-              // 3. Garis batas bawah & atas agar bingkai halaman selalu tertutup rapi
+              // 3. Garis bingkai keliling (atas, bawah, kiri, kanan) tegas & utuh di tiap halaman
               pCtx.strokeStyle = "#000000";
-              pCtx.lineWidth = 1.5 * scale;
-              pCtx.strokeRect(0, 0, pageCanvas.width, pageCanvas.height);
+              pCtx.lineWidth = 1.2 * scale;
+              const inset = (1.2 * scale) / 2;
+              pCtx.strokeRect(
+                inset,
+                inset,
+                pageCanvas.width - inset * 2,
+                pageCanvas.height - inset * 2
+              );
 
               return {
                 dataUrl: pageCanvas.toDataURL("image/png"),
@@ -2381,7 +2387,7 @@
           return `
             <br clear="all" style="page-break-before: always;" />
             <div style="text-align: center;">
-              <img src="${imgObj.dataUrl}" width="${Math.round(imgWcm * 37.795)}" height="${Math.round(imgHcm * 37.795)}" style="width: ${imgWcm.toFixed(2)}cm; height: ${imgHcm.toFixed(2)}cm; border: 1pt solid #000000;" />
+              <img src="${imgObj.dataUrl}" width="${Math.round(imgWcm * 37.795)}" height="${Math.round(imgHcm * 37.795)}" style="width: ${imgWcm.toFixed(2)}cm; height: ${imgHcm.toFixed(2)}cm; border: 1pt solid #000000; mso-border-alt: solid #000000 1pt;" />
             </div>
           `;
         }).join("");
@@ -2417,10 +2423,15 @@
               table {
                 width: 100%;
                 border-collapse: collapse;
+                mso-table-lspace: 0pt;
+                mso-table-rspace: 0pt;
                 table-layout: fixed;
+                border: 1pt solid #000000;
+                mso-border-alt: solid #000000 1pt;
               }
               td, th {
                 border: 1pt solid #000000;
+                mso-border-alt: solid #000000 1pt;
                 padding: ${isPortrait ? "3pt 4.5pt" : "3.5pt 5pt"};
                 vertical-align: top;
                 font-family: Arial, Helvetica, sans-serif;
@@ -2435,7 +2446,7 @@
           </head>
           <body>
             <div class="Section1">
-              <table>
+              <table cellspacing="0" cellpadding="0">
                 <colgroup>
                   <col style="width:50%;" />
                   <col style="width:18%;" />
@@ -2476,7 +2487,7 @@
                 </tr>
               </table>
 
-              <table style="margin-top:-1pt;">
+              <table cellspacing="0" cellpadding="0" style="border-top:none; mso-border-top-alt:none;">
                 <colgroup>
                   <col style="width:50%;" />
                   <col style="width:50%;" />
