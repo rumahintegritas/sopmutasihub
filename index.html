@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Penyusunan & Monitoring SOP — Tim Pokja Mutasi | Kemensos RI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0b1120; color: #e2e8f0; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Kertas SOP Standar PermenPANRB 35/2012 - Dukungan A4 Landscape & A4 Portrait Presisi */
+    .sop-paper {
+      width: 1122px;
+      background: #ffffff;
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.3;
+      padding: 24px 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      border-radius: 2px;
+      box-sizing: border-box;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+
+    .sop-paper.orientation-portrait {
+      width: 794px;
+      font-size: 8.5pt;
+      padding: 18px 20px;
+    }
+
+    .sop-paper.orientation-portrait .sop-table th,
+    .sop-paper.orientation-portrait .sop-table td {
+      padding: 3px 4px;
+      font-size: 7.8pt;
+    }
+
+    .sop-paper.orientation-portrait .sop-header-meta th,
+    .sop-paper.orientation-portrait .sop-header-meta td {
+      padding: 2.5px 4px;
+      font-size: 7.8pt;
+    }
+
+    .sop-paper.orientation-portrait .sop-list {
+      font-size: 7.8pt;
+      padding-left: 13px;
+    }
+
+    .sop-paper.orientation-portrait .flow-header-th {
+      font-size: 7.5pt;
+    }
+
+    .sop-paper.orientation-portrait .step-row td {
+      height: 74px;
+      font-size: 7.6pt;
+    }
+
+    .sop-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .sop-table th, .sop-table td {
+      border: 1px solid #000000;
+      padding: 4px 6px;
+      vertical-align: top;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .sop-header-meta th, .sop-header-meta td {
+      border: 1px solid #000000;
+      padding: 3px 6px;
+      font-size: 8.5pt;
+      vertical-align: middle;
+    }
+
+    .sop-section-title {
+      font-weight: bold;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      background-color: #f8fafc;
+    }
+
+    .sop-list {
+      margin: 0;
+      padding-left: 15px;
+      font-size: 8.5pt;
+    }
+    .sop-list li {
+      margin-bottom: 2px;
+    }
+
+    .flow-header-th {
+      background-color: #e2e8f0;
+      font-weight: bold;
+      text-align: center;
+      font-size: 8.5pt;
+      vertical-align: middle !important;
+    }
+
+    .step-row td {
+      height: 76px;
+      vertical-align: middle;
+      font-size: 8.5pt;
+    }
+
+    .flow-overlay-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    #flowSvgOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @media print {
+      @page {
+        margin: 10mm 11mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      #editorView { display: block !important; height: auto !important; overflow: visible !important; }
+      #previewScrollArea {
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        display: block !important;
+      }
+      .sop-paper {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .sop-table thead { display: table-header-group; }
+      .step-row { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+  <style id="dynamicPrintPageStyle">@media print { @page { size: A4 landscape; margin: 10mm 12mm; } }</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR -->
+  <header class="no-print bg-slate-900/95 border-b border-slate-800 px-5 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 backdrop-blur">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/50">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold text-white tracking-tight">Portal Penyusunan & Monitoring SOP</h1>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Tim Pokja Mutasi</span>
+        </div>
+        <p class="text-xs text-slate-400">Biro Organisasi dan Sumber Daya Manusia — Kementerian Sosial RI</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Status Koneksi Server -->
+      <div id="syncBadge" class="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300" title="Status koneksi ke Google Apps Script">
+        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="syncText">Mode Lokal (Belum konek GAS)</span>
+      </div>
+
+      <!-- Identitas Operator -->
+      <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
+        <span class="text-[11px] text-slate-400">Operator:</span>
+        <input id="operatorNameInput" type="text" value="Operator Pokja" onchange="saveLocalProfile()" class="bg-transparent text-xs font-semibold text-white w-28 focus:outline-none border-b border-transparent focus:border-emerald-400" />
+      </div>
+
+      <!-- Tombol Pengaturan API GAS -->
+      <button onclick="openConfigModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Atur URL Web App Google Apps Script">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Koneksi Server
+      </button>
+
+      <!-- Navigasi View -->
+      <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center">
+        <button id="navDashboardBtn" onclick="switchView('dashboard')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 text-white transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Dashboard Monitoring
+        </button>
+        <button id="navEditorBtn" onclick="switchView('editor')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          Editor SOP & Alur
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: DASHBOARD MONITORING POKJA MUTASI -->
+  <main id="dashboardView" class="no-print flex-1 max-w-7xl w-full mx-auto px-5 py-6 space-y-6">
+    
+    <!-- Banner Info & Aksi Cepat -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs text-emerald-400 font-semibold uppercase tracking-wider mb-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Monitoring Real-Time & Anti-Tabrakan (LockService + Version Guard)
+        </div>
+        <h2 class="text-xl font-bold text-white">Rekapitulasi Penyusunan SOP — Tim Pokja Mutasi</h2>
+        <p class="text-xs text-slate-400 mt-1">Pemantauan terpadu seluruh 4 sub-tim dengan sinkronisasi instan antar-operator dan ekspor Word/PDF presisi.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="syncFromServer(true)" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-2">
+          <svg id="refreshIcon" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Segarkan Data
+        </button>
+        <button onclick="createNewSop()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/60 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Buat SOP Baru
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 Kartu Ringkasan Global -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400">Total SOP Dibuat (Pokja Mutasi)</p>
+          <p id="statTotal" class="text-3xl font-extrabold text-white mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-1">Akumulasi dari 4 Sub-Tim</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400">Sedang Draf</p>
+          <p id="statDraf" class="text-3xl font-extrabold text-amber-400 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-1">Dalam proses penyusunan / penyelarasan</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-400">Sudah Sesuai (Final)</p>
+          <p id="statSesuai" class="text-3xl font-extrabold text-emerald-400 mt-1">0</p>
+          <p id="statPersen" class="text-[11px] text-emerald-500/80 mt-1">0% selesai terverifikasi</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Kartu Sub-Tim Pokja Mutasi -->
+    <div>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-slate-200">Progres per Sub-Tim (Klik kartu untuk memfilter daftar SOP)</h3>
+        <button id="resetFilterBtn" onclick="setSubTimFilter('ALL')" class="hidden text-xs text-emerald-400 hover:underline font-medium">Tampilkan Semua Sub-Tim</button>
+      </div>
+      <div id="subTimCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    </div>
+
+    <!-- Tabel Daftar SOP -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-bold text-white">Daftar Dokumen SOP</h3>
+          <span id="activeFilterBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Semua Sub-Tim</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="statusFilterSelect" onchange="renderDashboard()" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+            <option value="ALL">Semua Status</option>
+            <option value="Draf">Sedang Draf</option>
+            <option value="Sesuai">Sudah Sesuai</option>
+          </select>
+          <input id="searchSopInput" type="text" oninput="renderDashboard()" placeholder="Cari nomor atau nama SOP..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 w-56 focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+              <th class="py-3 px-4 font-semibold">Nomor & Nama SOP</th>
+              <th class="py-3 px-4 font-semibold">Sub-Tim</th>
+              <th class="py-3 px-4 font-semibold text-center">Langkah</th>
+              <th class="py-3 px-4 font-semibold text-center">Status</th>
+              <th class="py-3 px-4 font-semibold">Versi & Pembaruan</th>
+              <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="sopTableBody" class="divide-y divide-slate-800/80 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: EDITOR SOP, ALUR FLOWCHART & PRATINJAU DOKUMEN -->
+  <div id="editorView" class="hidden flex-1 flex flex-col lg:flex-row overflow-hidden">
+    
+    <!-- PANEL KIRI: EDITOR FORM -->
+    <aside class="no-print w-full lg:w-[440px] xl:w-[470px] bg-slate-900 border-r border-slate-800 flex flex-col h-[calc(100vh-65px)]">
+      <!-- Bar Judul & Simpan -->
+      <div class="p-3.5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2">
+        <button onclick="switchView('dashboard')" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Kembali
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="editorVersionBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">v1</span>
+          <button id="saveSopBtn" onclick="saveCurrentSop()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+            Simpan SOP
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Sub-Editor -->
+      <div class="grid grid-cols-4 border-b border-slate-800 bg-slate-900 text-[11px] font-semibold">
+        <button onclick="switchEditorTab('identitas')" id="tabBtn-identitas" class="py-2.5 text-center border-b-2 border-emerald-500 text-emerald-400 bg-slate-800/40">1. Identitas</button>
+        <button onclick="switchEditorTab('dasar')" id="tabBtn-dasar" class="py-2.5 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200">2. Dasar & Alat</button>
+        <button onclick="switchEditorTab('pelaksana')" id="tabBtn-pelaksana" class="py-2.5 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200">3. Pelaksana</button>
+        <button onclick="switchEditorTab('alur')" id="tabBtn-alur" class="py-2.5 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200">4. Alur & Mutu</button>
+      </div>
+
+      <!-- Konten Tab Scrollable -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        
+        <!-- TAB 1: IDENTITAS -->
+        <div id="tabPanel-identitas" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Sub-Tim Penyusun</label>
+              <select id="inpSubTim" onchange="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                <option value="Tim Mutasi">Tim Mutasi</option>
+                <option value="Tim Pengangkatan dan Pemberhentian Fungsional">Tim Pengangkatan & Pemberhentian Fungsional</option>
+                <option value="Tim Kenaikan Pangkat, KGB, Cuti dll">Tim Kenaikan Pangkat, KGB, Cuti dll</option>
+                <option value="Tim Pengelolaan Arsip">Tim Pengelolaan Arsip</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Status Kelayakan</label>
+              <select id="inpStatus" onchange="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                <option value="Draf">Sedang Draf</option>
+                <option value="Sesuai">Sudah Sesuai (Final)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Unit Kerja (Kop Kiri Atas)</label>
+            <input id="inpUnitKerja" type="text" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nama SOP</label>
+            <input id="inpNamaSop" type="text" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nomor SOP</label>
+            <input id="inpNomorSop" type="text" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Tgl. Pembuatan</label>
+              <input id="inpTglBuat" type="text" oninput="syncFormToState()" placeholder="29 November 2026" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Tgl. Revisi</label>
+              <input id="inpTglRevisi" type="text" oninput="syncFormToState()" placeholder="-" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Tgl. Efektif</label>
+              <input id="inpTglEfektif" type="text" oninput="syncFormToState()" placeholder="1 Desember 2026" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Jabatan Pengesah</label>
+              <input id="inpJabatanPengesah" type="text" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nama & NIP Pejabat Pengesah</label>
+              <input id="inpNamaPengesah" type="text" oninput="syncFormToState()" placeholder="(Kosongkan jika titik-titik)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: DASAR HUKUM & PERALATAN -->
+        <div id="tabPanel-dasar" class="hidden space-y-3">
+          <p class="text-[11px] text-slate-400">Pisahkan setiap poin dengan baris baru (Enter). Penomoran 1, 2, 3 otomatis diatur pada tabel.</p>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Dasar Hukum</label>
+            <textarea id="inpDasarHukum" rows="3" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Kualifikasi Pelaksana</label>
+            <textarea id="inpKualifikasi" rows="3" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Keterkaitan</label>
+            <textarea id="inpKeterkaitan" rows="2" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Peralatan / Perlengkapan</label>
+            <textarea id="inpPeralatan" rows="2" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Peringatan</label>
+            <textarea id="inpPeringatan" rows="2" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Pencatatan dan Pendataan</label>
+            <textarea id="inpPencatatan" rows="2" oninput="syncFormToState()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"></textarea>
+          </div>
+        </div>
+
+        <!-- TAB 3: PELAKSANA (AKTOR) -->
+        <div id="tabPanel-pelaksana" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-xs font-bold text-white">Daftar Kolom Pelaksana</h4>
+              <p class="text-[11px] text-slate-400">Urutkan dari kiri ke kanan sesuai alur jabatan.</p>
+            </div>
+            <button onclick="addActor()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">+ Tambah Pelaksana</button>
+          </div>
+          <div id="actorsEditorList" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 4: ALUR KEGIATAN, SISIP BARIS & MUTU BAKU -->
+        <div id="tabPanel-alur" class="hidden space-y-3">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <h4 class="text-xs font-bold text-white">Tahapan Kegiatan & Simbol Alur</h4>
+              <p class="text-[11px] text-slate-400">Gunakan tombol <span class="text-emerald-400 font-semibold">+ Sisip Baris</span> untuk menambah baris di tengah alur.</p>
+            </div>
+            <button onclick="addStepAt(currentSop.steps.length)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0">+ Tambah Akhir</button>
+          </div>
+          <div id="stepsEditorList" class="space-y-3"></div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- PANEL KANAN: TOOLBAR EKSPOR & LIVE PREVIEW KERTAS SOP -->
+    <section class="flex-1 flex flex-col bg-slate-950 h-[calc(100vh-65px)]">
+      <div class="no-print bg-slate-900/90 border-b border-slate-800 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+          <div class="inline-flex items-center bg-slate-950 border border-slate-700 rounded-lg p-0.5" title="Pilih orientasi cetak PDF & unduhan Word (.doc)">
+            <button type="button" id="btnOrientLandscape" onclick="setPageOrientation('landscape')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition">
+              A4 Landscape
+            </button>
+            <button type="button" id="btnOrientPortrait" onclick="setPageOrientation('portrait')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition">
+              A4 Portrait
+            </button>
+          </div>
+          <span id="previewStepSummary">0 Langkah Kegiatan</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="redrawFlowArrows()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            Rapikan Panah
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Cetak / Simpan PDF
+          </button>
+          <button id="exportDocBtn" onclick="exportToWordDoc()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Download Word (.doc)
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Kertas Preview -->
+      <div id="previewScrollArea" class="flex-1 overflow-auto p-6 flex justify-center items-start">
+        <div id="sopPaper" class="sop-paper">
+          
+          <!-- TABEL IDENTITAS SOP -->
+          <table class="sop-header-meta w-full" style="border-collapse: collapse; table-layout: fixed;">
+            <colgroup>
+              <col style="width: 50%;" />
+              <col style="width: 18%;" />
+              <col style="width: 32%;" />
+            </colgroup>
+            <tr>
+              <td rowspan="5" style="text-align: center; vertical-align: middle; padding: 8px;">
+                <svg id="kemensosLogoSvg" width="54" height="58" viewBox="0 0 120 130" style="display:inline-block; margin-bottom:4px;">
+                  <circle cx="32" cy="24" r="11" fill="#1e40af"/>
+                  <path d="M12 36 C24 44, 38 44, 48 36 C42 56, 38 74, 36 92 C32 72, 24 54, 12 36 Z" fill="#1e40af"/>
+                  <path d="M38 86 C42 54, 58 26, 86 12 L88 22 C66 34, 50 58, 42 86 Z" fill="#15803d"/>
+                  <path d="M40 88 C48 60, 68 36, 98 26 L98 36 C74 44, 54 64, 44 88 Z" fill="#16a34a"/>
+                  <path d="M42 90 C54 66, 76 46, 108 42 L106 52 C80 56, 58 72, 46 90 Z" fill="#22c55e"/>
+                  <path d="M10 92 C28 118, 76 124, 112 94 C94 114, 42 114, 10 92 Z" fill="#eab308"/>
+                  <path d="M24 92 C42 110, 78 112, 104 92 C86 106, 46 106, 24 92 Z" fill="#facc15"/>
+                </svg>
+                <div style="font-weight: bold; font-size: 9.5pt; letter-spacing: 0.2px;">KEMENTERIAN SOSIAL REPUBLIK INDONESIA</div>
+                <div id="prevUnitKerja" style="font-weight: bold; font-size: 9pt; margin-top: 2px;">BIRO ORGANISASI DAN SUMBER DAYA MANUSIA</div>
+              </td>
+              <td class="sop-section-title">NOMOR SOP</td>
+              <td id="prevNomorSop" style="font-weight: bold;"></td>
+            </tr>
+            <tr>
+              <td class="sop-section-title">TGL. PEMBUATAN</td>
+              <td id="prevTglBuat"></td>
+            </tr>
+            <tr>
+              <td class="sop-section-title">TGL. REVISI</td>
+              <td id="prevTglRevisi"></td>
+            </tr>
+            <tr>
+              <td class="sop-section-title">TGL. EFEKTIF</td>
+              <td id="prevTglEfektif"></td>
+            </tr>
+            <tr>
+              <td class="sop-section-title" style="vertical-align: top;">DISAHKAN OLEH</td>
+              <td style="text-align: center; vertical-align: top; padding-top: 6px;">
+                <div id="prevJabatanPengesah" style="font-weight: bold; font-size: 8.5pt;"></div>
+                <div style="height: 36px;"></div>
+                <div id="prevNamaPengesah" style="font-weight: bold; font-size: 8.5pt;">.....................................................</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="border-top: none;"></td>
+              <td class="sop-section-title">NAMA SOP</td>
+              <td id="prevNamaSop" style="font-weight: bold; font-size: 9pt;"></td>
+            </tr>
+          </table>
+
+          <!-- TABEL INFORMASI DASAR HUKUM & MUTU -->
+          <table class="sop-table" style="margin-top: -1px;">
+            <colgroup>
+              <col style="width: 50%;" />
+              <col style="width: 50%;" />
+            </colgroup>
+            <tr>
+              <td class="sop-section-title">DASAR HUKUM</td>
+              <td class="sop-section-title">KUALIFIKASI PELAKSANA</td>
+            </tr>
+            <tr>
+              <td><ol id="prevDasarHukum" class="sop-list"></ol></td>
+              <td><ol id="prevKualifikasi" class="sop-list"></ol></td>
+            </tr>
+            <tr>
+              <td class="sop-section-title">KETERKAITAN</td>
+              <td class="sop-section-title">PERALATAN / PERLENGKAPAN</td>
+            </tr>
+            <tr>
+              <td><ol id="prevKeterkaitan" class="sop-list"></ol></td>
+              <td><ol id="prevPeralatan" class="sop-list"></ol></td>
+            </tr>
+            <tr>
+              <td class="sop-section-title">PERINGATAN</td>
+              <td class="sop-section-title">PENCATATAN DAN PENDATAAN</td>
+            </tr>
+            <tr>
+              <td><ol id="prevPeringatan" class="sop-list"></ol></td>
+              <td><ol id="prevPencatatan" class="sop-list"></ol></td>
+            </tr>
+          </table>
+
+          <!-- TABEL ALUR KEGIATAN & FLOWCHART -->
+          <div id="flowContainer" class="flow-overlay-wrapper" style="margin-top: -1px;">
+            <table id="sopFlowTable" class="sop-table">
+              <colgroup id="flowColGroup"></colgroup>
+              <thead id="flowTableHead"></thead>
+              <tbody id="flowTableBody"></tbody>
+            </table>
+            <svg id="flowSvgOverlay"></svg>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL KONFIGURASI GOOGLE APPS SCRIPT -->
+  <div id="configModal" class="no-print hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white">Koneksi Backend Google Apps Script</h3>
+        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300">
+        <p class="text-slate-400 leading-relaxed">Tempelkan URL <strong>Web App Google Apps Script</strong> (berakhiran <code class="text-emerald-400">/exec</code>) agar seluruh 4 sub-tim Pokja Mutasi dapat berkolaborasi real-time dengan proteksi anti-tabrakan.</p>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">URL Web App Google Apps Script</label>
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/XXXXX/exec" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+        </div>
+        <div id="gasTestResult" class="hidden p-2.5 rounded-lg text-xs"></div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button onclick="testGasConnection()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Tes Koneksi</button>
+        <button onclick="saveGasUrl()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Simpan & Sinkronkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFLIK VERSI (ANTI-TABRAKAN) -->
+  <div id="conflictModal" class="no-print hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-2.5 text-amber-400">
+        <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <h3 class="text-sm font-bold text-white">Peringatan Tabrakan Edit (Konflik Versi)</h3>
+      </div>
+      <p id="conflictMessageText" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2 border-t border-slate-800">
+        <button onclick="reloadLatestConflictSop()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Muat Versi Terbaru Rekan</button>
+        <button onclick="forceSaveConflictSop()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40">Timpa Dengan Versi Saya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl text-xs flex items-center gap-2.5">
+    <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI DEFAULT (Opsional: isi langsung URL Web App GAS Anda di sini)
+    // =========================================================================
+    const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxgCboGCRkCRdikegHGKWE-JtwL0BMh0awbU-w5gCa1EnW-2YmeZVVH4l8xuEkhegxMJg/exec";
+
+    const SUB_TIM_LIST = [
+      "Tim Mutasi",
+      "Tim Pengangkatan dan Pemberhentian Fungsional",
+      "Tim Kenaikan Pangkat, KGB, Cuti dll",
+      "Tim Pengelolaan Arsip"
+    ];
+
+    const STORAGE_KEY_ITEMS = "POKJA_MUTASI_SOP_CACHE_V1";
+    const STORAGE_KEY_GAS_URL = "POKJA_MUTASI_GAS_URL";
+    const STORAGE_KEY_OPERATOR = "POKJA_MUTASI_OPERATOR_NAME";
+
+    let gasUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEBAPP_URL;
+    let sopList = [];
+    let selectedSubTimFilter = "ALL";
+    let currentSop = null;
+
+    // Template Awal SOP Kenaikan Pangkat Golongan IV/b ke Bawah
+    function createSampleSop() {
+      return {
+        id: "LOCAL-SAMPLE-001",
+        subTim: "Tim Kenaikan Pangkat, KGB, Cuti dll",
+        nomorSop: "044/B.OSDM/KP.02/11/2026",
+        namaSop: "Kenaikan Pangkat Golongan IV/b ke Bawah",
+        unitKerja: "BIRO ORGANISASI DAN SUMBER DAYA MANUSIA",
+        status: "Sesuai",
+        version: 1,
+        updatedBy: "Tim Pokja Mutasi",
+        updatedAt: new Date().toISOString(),
+        tglBuat: "29 November 2026",
+        tglRevisi: "-",
+        tglEfektif: "1 Desember 2026",
+        jabatanPengesah: "Kepala Biro Organisasi dan Sumber Daya Manusia",
+        namaPengesah: "",
+        dasarHukum: [
+          "Undang-Undang Nomor 20 Tahun 2023 tentang Aparatur Sipil Negara.",
+          "Peraturan Pemerintah Nomor 11 Tahun 2017 tentang Manajemen Pegawai Negeri Sipil sebagaimana telah diubah dengan PP Nomor 17 Tahun 2020.",
+          "Peraturan BKN Nomor 4 Tahun 2023 tentang Periodisasi Kenaikan Pangkat Pegawai Negeri Sipil."
+        ],
+        kualifikasi: [
+          "Memiliki kemampuan pengelolaan manajemen tata kelola administrasi kepegawaian.",
+          "Memahami regulasi manajemen ASN dan tata naskah dinas.",
+          "Mampu mengoperasikan sistem informasi kepegawaian/SIASN dan aplikasi perkantoran."
+        ],
+        keterkaitan: [
+          "SOP Mutasi Internal PNS",
+          "SOP Pengelolaan Arsip Kepegawaian"
+        ],
+        peralatan: [
+          "Komputer/laptop, printer, dan scanner.",
+          "Jaringan internet dan akses aplikasi SIASN & SIMPEG."
+        ],
+        peringatan: [
+          "Apabila proses administrasi kenaikan pangkat terhambat, maka penetapan SK Kenaikan Pangkat PNS akan tertunda dari periode yang ditetapkan.",
+          "Kelengkapan dan keakuratan berkas kepegawaian menjadi syarat utama pemrosesan usul kenaikan pangkat."
+        ],
+        pencatatan: [
+          "Berkas kepegawaian disimpan sebagai data elektronik dan arsip fisik.",
+          "Data pegawai dimutakhirkan secara berkala pada sistem informasi kepegawaian (SIMPEG & SIASN)."
+        ],
+        actors: [
+          "Unit Kerja / Sekretariat UK I",
+          "Pengelola Kepegawaian Biro OSDM",
+          "Ketua Tim Mutasi",
+          "Kepala Biro OSDM",
+          "Sekretaris Jenderal",
+          "Menteri Sosial"
+        ],
+        steps: [
+          {
+            kegiatan: "Menyampaikan usulan dan kelengkapan dokumen persyaratan Kenaikan Pangkat ke Biro OSDM",
+            actorIndex: 0,
+            symbol: "start",
+            noTargetIndex: null,
+            kelengkapan: "Surat pengantar dan dokumen digital kelengkapan Kenaikan Pangkat",
+            waktu: "10 Menit",
+            output: "Usulan dan berkas persyaratan Kenaikan Pangkat",
+            keterangan: ""
+          },
+          {
+            kegiatan: "Menerima usulan dan kelengkapan persyaratan Kenaikan Pangkat dari Unit Kerja / Sekretariat UK I",
+            actorIndex: 1,
+            symbol: "process",
+            noTargetIndex: null,
+            kelengkapan: "Dokumen digital kelengkapan Kenaikan Pangkat",
+            waktu: "5 Menit",
+            output: "Daftar nama PNS, data pegawai dan Dokumen Usulan Kenaikan Pangkat",
+            keterangan: "Data dan dokumen sesuai persyaratan"
+          },
+          {
+            kegiatan: "Memverifikasi dan menganalisis kelengkapan dokumen persyaratan pada SIMPEG dan SIASN; jika lengkap diinput ke SIASN, jika tidak sesuai dikembalikan ke Unit Kerja",
+            actorIndex: 1,
+            symbol: "decision",
+            noTargetIndex: 0,
+            kelengkapan: "Daftar nama PNS, data pegawai dan Dokumen Usulan Kenaikan Pangkat",
+            waktu: "15 Menit",
+            output: "Data pegawai dan Dokumen yang telah memenuhi syarat kenaikan pangkat",
+            keterangan: ""
+          },
+          {
+            kegiatan: "Melakukan input usulan dan upload dokumen persyaratan kenaikan pangkat pada Aplikasi SIASN",
+            actorIndex: 1,
+            symbol: "process",
+            noTargetIndex: null,
+            kelengkapan: "Data pegawai dan Dokumen yang telah memenuhi syarat kenaikan pangkat",
+            waktu: "15 Menit",
+            output: "Usulan Kenaikan Pangkat yang tersubmit pada Aplikasi SIASN",
+            keterangan: "Menggunakan Aplikasi SIASN"
+          },
+          {
+            kegiatan: "Memeriksa dan melakukan approval usul Kenaikan Pangkat pada Aplikasi SIASN. Jika sesuai diteruskan ke BKN, jika tidak sesuai dikembalikan ke Pengelola Kepegawaian",
+            actorIndex: 2,
+            symbol: "decision",
+            noTargetIndex: 3,
+            kelengkapan: "Usulan Kenaikan Pangkat yang tersubmit pada Aplikasi SIASN",
+            waktu: "10 Menit",
+            output: "Usulan Kenaikan Pangkat telah diterima oleh PIC BKN",
+            keterangan: "Menggunakan Aplikasi SIASN"
+          },
+          {
+            kegiatan: "Memeriksa pertimbangan teknis pada inbox usul Kenaikan Pangkat di SIASN; jika sesuai membuat draft SK, jika tidak sesuai dikembalikan ke unit pengusul",
+            actorIndex: 1,
+            symbol: "decision",
+            noTargetIndex: 0,
+            kelengkapan: "Dokumen Persetujuan Teknis (Pertek) Kenaikan Pangkat dari BKN",
+            waktu: "10 Menit",
+            output: "Usulan Kenaikan Pangkat siap dibuatkan Draft SK",
+            keterangan: "Menggunakan Aplikasi SIASN"
+          },
+          {
+            kegiatan: "Menyusun draft Keputusan Menteri Sosial dan meneruskan kepada Ketua Tim",
+            actorIndex: 1,
+            symbol: "process",
+            noTargetIndex: null,
+            kelengkapan: "Dokumen Persetujuan Teknis Kenaikan Pangkat yang ditetapkan BKN",
+            waktu: "5 Menit",
+            output: "Draft Surat Keputusan Kenaikan Pangkat",
+            keterangan: ""
+          },
+          {
+            kegiatan: "Memeriksa draft Surat Keputusan Menteri Sosial terkait Kenaikan Pangkat; jika sesuai diteruskan ke Kepala Biro, jika tidak sesuai dikembalikan ke Pengelola Kepegawaian",
+            actorIndex: 2,
+            symbol: "decision",
+            noTargetIndex: 6,
+            kelengkapan: "Draft Surat Keputusan Kenaikan Pangkat",
+            waktu: "5 Menit",
+            output: "Draft Surat Keputusan Kenaikan Pangkat yang sudah diparaf",
+            keterangan: ""
+          },
+          {
+            kegiatan: "Memberikan persetujuan dan paraf draft SK Menteri Sosial; jika sesuai diteruskan ke Sekretaris Jenderal, jika tidak sesuai dikembalikan ke Ketua Tim",
+            actorIndex: 3,
+            symbol: "decision",
+            noTargetIndex: 7,
+            kelengkapan: "Pertek BKN dan Draft SK Kenaikan Pangkat yang sudah diparaf",
+            waktu: "5 Menit",
+            output: "Draft SK Kenaikan Pangkat yang sudah diparaf Kepala Biro",
+            keterangan: ""
+          },
+          {
+            kegiatan: "Memberikan persetujuan draft SK Menteri Sosial yang telah diparaf Kepala Biro; jika sesuai diteruskan ke Menteri Sosial, jika tidak sesuai dikembalikan ke Kepala Biro",
+            actorIndex: 4,
+            symbol: "decision",
+            noTargetIndex: 8,
+            kelengkapan: "Pertek BKN dan Draft SK Kenaikan Pangkat yang sudah diparaf",
+            waktu: "5 Menit",
+            output: "Draft SK Kenaikan Pangkat yang sudah diparaf Sekretaris Jenderal",
+            keterangan: ""
+          },
+          {
+            kegiatan: "Memeriksa draft Surat Keputusan Menteri Sosial; jika sesuai menandatangani SK, jika tidak sesuai dikembalikan ke Sekretaris Jenderal",
+            actorIndex: 5,
+            symbol: "decision",
+            noTargetIndex: 9,
+            kelengkapan: "Pertek BKN dan Draft SK Kenaikan Pangkat yang sudah diparaf",
+            waktu: "5 Menit",
+            output: "Surat Keputusan Kenaikan Pangkat yang sudah ditandatangani",
+            keterangan: ""
+          },
+          {
+            kegiatan: "Melakukan update data dan dokumen SK Kenaikan Pangkat yang telah ditetapkan pada Aplikasi SIMPEG",
+            actorIndex: 1,
+            symbol: "end",
+            noTargetIndex: null,
+            kelengkapan: "Surat Keputusan Kenaikan Pangkat yang sudah ditandatangani",
+            waktu: "5 Menit",
+            output: "Data dan Dokumen SK Kenaikan Pangkat terupdate pada SIMPEG",
+            keterangan: "Aplikasi SIMPEG"
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // INISIALISASI APLIKASI (INSTANT CACHE + SILENT SERVER SYNC)
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedOp = localStorage.getItem(STORAGE_KEY_OPERATOR);
+      if (savedOp) document.getElementById("operatorNameInput").value = savedOp;
+
+      loadFromLocalCache();
+      renderDashboard();
+      updateSyncBadge();
+
+      if (gasUrl) {
+        syncFromServer(false);
+      }
+
+      window.addEventListener("resize", () => {
+        if (!document.getElementById("editorView").classList.contains("hidden")) {
+          redrawFlowArrows();
+        }
+      });
+    });
+
+    function saveLocalProfile() {
+      const val = document.getElementById("operatorNameInput").value.trim() || "Operator Pokja";
+      localStorage.setItem(STORAGE_KEY_OPERATOR, val);
+    }
+
+    function loadFromLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ITEMS);
+        if (raw) {
+          sopList = JSON.parse(raw);
+        }
+      } catch (e) {
+        sopList = [];
+      }
+      if (!sopList || sopList.length === 0) {
+        const sample = createSampleSop();
+        sopList = [sample];
+        saveToLocalCache();
+      }
+    }
+
+    function saveToLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(sopList));
+      } catch (e) {}
+    }
+
+    function updateSyncBadge(state = "idle", customText = "") {
+      const dot = document.getElementById("syncDot");
+      const txt = document.getElementById("syncText");
+      if (!gasUrl) {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        txt.textContent = "Mode Lokal (Atur URL GAS)";
+        return;
+      }
+      if (state === "syncing") {
+        dot.className = "w-2 h-2 rounded-full bg-sky-400 animate-ping";
+        txt.textContent = customText || "Menyinkronkan...";
+      } else if (state === "ok") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        txt.textContent = customText || "Tersinkronisasi (GAS)";
+      } else if (state === "error") {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        txt.textContent = customText || "Gagal Koneksi Server";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        txt.textContent = "Terhubung ke GAS";
+      }
+    }
+
+    // =========================================================================
+    // KOMUNIKASI BACKEND GOOGLE APPS SCRIPT
+    // =========================================================================
+    async function syncFromServer(showToastAfter = false) {
+      if (!gasUrl) {
+        if (showToastAfter) showToast("URL Web App GAS belum diatur. Klik 'Koneksi Server'.", "warn");
+        return;
+      }
+      updateSyncBadge("syncing", "Memuat daftar...");
+      const refreshIcon = document.getElementById("refreshIcon");
+      if (refreshIcon) refreshIcon.classList.add("animate-spin");
+
+      try {
+        const res = await fetch(`${gasUrl}?action=list&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === "ok" && Array.isArray(data.items)) {
+          // Gabungkan metadata dari server dengan payload yang sudah di-cache lokal jika ada
+          const oldMap = new Map(sopList.map(x => [x.id, x]));
+          sopList = data.items.map(srvItem => {
+            const cached = oldMap.get(srvItem.id);
+            return {
+              ...srvItem,
+              ...(cached && cached.version === srvItem.version ? cached : {})
+            };
+          });
+          saveToLocalCache();
+          renderDashboard();
+          updateSyncBadge("ok", data.fromCache ? "Instan (RAM Cache)" : "Tersinkronisasi");
+          if (showToastAfter) showToast("Daftar SOP berhasil diperbarui dari server.", "ok");
+        } else {
+          updateSyncBadge("error", "Respons server tidak valid");
+        }
+      } catch (err) {
+        updateSyncBadge("error", "Offline / Gagal memuat");
+        if (showToastAfter) showToast("Gagal mengambil data dari server GAS.", "error");
+      } finally {
+        if (refreshIcon) refreshIcon.classList.remove("animate-spin");
+      }
+    }
+
+    async function fetchSopDetailIfNeeded(item) {
+      if (item.steps && item.actors) return item;
+      if (!gasUrl) return item;
+
+      showToast("Mengunduh detail alur SOP...", "ok");
+      try {
+        const res = await fetch(`${gasUrl}?action=detail&id=${encodeURIComponent(item.id)}&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === "ok" && data.item) {
+          const fullSop = {
+            ...data.item,
+            ...(data.item.payload || {})
+          };
+          const idx = sopList.findIndex(x => x.id === fullSop.id);
+          if (idx !== -1) sopList[idx] = fullSop;
+          saveToLocalCache();
+          return fullSop;
+        }
+      } catch (e) {
+        showToast("Gagal memuat detail SOP dari server.", "error");
+      }
+      return item;
+    }
+
+    // =========================================================================
+    // DASHBOARD MONITORING RENDERER
+    // =========================================================================
+    function setSubTimFilter(subTim) {
+      selectedSubTimFilter = subTim;
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const total = sopList.length;
+      const draf = sopList.filter(s => s.status !== "Sesuai").length;
+      const sesuai = sopList.filter(s => s.status === "Sesuai").length;
+      const persen = total > 0 ? Math.round((sesuai / total) * 100) : 0;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statDraf").textContent = draf;
+      document.getElementById("statSesuai").textContent = sesuai;
+      document.getElementById("statPersen").textContent = `${persen}% selesai terverifikasi`;
+
+      // Render 4 Kartu Sub-Tim
+      const cardsGrid = document.getElementById("subTimCardsGrid");
+      cardsGrid.innerHTML = "";
+
+      SUB_TIM_LIST.forEach((subName, idx) => {
+        const subItems = sopList.filter(s => s.subTim === subName);
+        const subTotal = subItems.length;
+        const subDraf = subItems.filter(s => s.status !== "Sesuai").length;
+        const subSesuai = subItems.filter(s => s.status === "Sesuai").length;
+        const subPct = subTotal > 0 ? Math.round((subSesuai / subTotal) * 100) : 0;
+        const isSelected = selectedSubTimFilter === subName;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => setSubTimFilter(isSelected ? "ALL" : subName);
+        card.className = `text-left p-4 rounded-2xl border transition flex flex-col justify-between gap-3 ${
+          isSelected
+            ? "bg-emerald-950/40 border-emerald-500 ring-1 ring-emerald-500/40"
+            : "bg-slate-900 border-slate-800 hover:border-slate-700"
+        }`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300">Sub-Tim ${idx + 1}</span>
+              <span class="text-xs font-extrabold ${subPct === 100 && subTotal > 0 ? 'text-emerald-400' : 'text-slate-300'}">${subPct}%</span>
+            </div>
+            <h4 class="text-xs font-bold text-white leading-snug line-clamp-2">${escapeHtml(subName)}</h4>
+          </div>
+          <div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2.5">
+              <div class="h-full bg-emerald-500 transition-all" style="width: ${subPct}%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center bg-slate-950/70 rounded-lg p-1.5 border border-slate-800/80">
+              <div>
+                <div class="text-[10px] text-slate-500">Total</div>
+                <div class="text-xs font-bold text-white">${subTotal}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500">Draf</div>
+                <div class="text-xs font-bold text-amber-400">${subDraf}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500">Sesuai</div>
+                <div class="text-xs font-bold text-emerald-400">${subSesuai}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        cardsGrid.appendChild(card);
+      });
+
+      const resetBtn = document.getElementById("resetFilterBtn");
+      const filterBadge = document.getElementById("activeFilterBadge");
+      if (selectedSubTimFilter === "ALL") {
+        resetBtn.classList.add("hidden");
+        filterBadge.textContent = "Semua Sub-Tim (4 Sub-Tim)";
+      } else {
+        resetBtn.classList.remove("hidden");
+        filterBadge.textContent = selectedSubTimFilter;
+      }
+
+      // Filter Tabel
+      const statusFilter = document.getElementById("statusFilterSelect").value;
+      const keyword = document.getElementById("searchSopInput").value.trim().toLowerCase();
+
+      const filtered = sopList.filter(item => {
+        if (selectedSubTimFilter !== "ALL" && item.subTim !== selectedSubTimFilter) return false;
+        if (statusFilter !== "ALL" && item.status !== statusFilter) return false;
+        if (keyword) {
+          const hay = `${item.nomorSop} ${item.namaSop} ${item.subTim}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("sopTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-500">
+              Belum ada data SOP pada filter ini. Klik <strong>Buat SOP Baru</strong> untuk mulai menyusun.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const isSesuai = item.status === "Sesuai";
+        const stepCount = item.steps ? item.steps.length : (item.jumlahLangkah || 0);
+        const timeText = item.updatedAt ? formatDateShort(item.updatedAt) : "-";
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-white text-xs">${escapeHtml(item.namaSop || "Tanpa Judul")}</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(item.nomorSop || "-")}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-medium border border-slate-700">${escapeHtml(item.subTim)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center font-semibold text-slate-300">${stepCount}</td>
+            <td class="py-3.5 px-4 text-center">
+              <button onclick="quickToggleStatus('${escapeAttr(item.id)}')" title="Klik untuk ubah status Draf / Sesuai" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
+                isSesuai
+                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"
+                  : "bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25"
+              }">
+                ${isSesuai ? "Sudah Sesuai" : "Sedang Draf"}
+              </button>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-[11px] text-slate-300"><span class="font-mono text-emerald-400">v${item.version || 1}</span> • ${escapeHtml(item.updatedBy || "-")}</div>
+              <div class="text-[10px] text-slate-500">${timeText}</div>
+            </td>
+            <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+              <button onclick="openSopInEditor('${escapeAttr(item.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                Buka & Edit
+              </button>
+              <button onclick="confirmDeleteSop('${escapeAttr(item.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 border border-slate-700 transition" title="Hapus SOP">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function quickToggleStatus(sopId) {
+      const idx = sopList.findIndex(x => x.id === sopId);
+      if (idx === -1) return;
+      const item = sopList[idx];
+      const nextStatus = item.status === "Sesuai" ? "Draf" : "Sesuai";
+      const operator = document.getElementById("operatorNameInput").value.trim() || "Operator Pokja";
+
+      item.status = nextStatus;
+      item.version = (item.version || 1) + 1;
+      item.updatedBy = operator;
+      item.updatedAt = new Date().toISOString();
+      saveToLocalCache();
+      renderDashboard();
+
+      if (gasUrl && !sopId.startsWith("LOCAL-")) {
+        try {
+          await fetch(gasUrl, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "status",
+              id: sopId,
+              status: nextStatus,
+              updatedBy: operator
+            })
+          });
+          showToast(`Status diubah menjadi ${nextStatus}`, "ok");
+        } catch (e) {
+          showToast("Tersimpan lokal, gagal sinkron status ke server.", "warn");
+        }
+      } else {
+        showToast(`Status diubah menjadi ${nextStatus}`, "ok");
+      }
+    }
+
+    async function confirmDeleteSop(sopId) {
+      if (!confirm("Yakin ingin menghapus dokumen SOP ini?")) return;
+      sopList = sopList.filter(x => x.id !== sopId);
+      saveToLocalCache();
+      renderDashboard();
+
+      if (gasUrl && !sopId.startsWith("LOCAL-")) {
+        try {
+          await fetch(gasUrl, {
+            method: "POST",
+            body: JSON.stringify({ action: "delete", id: sopId })
+          });
+          showToast("SOP berhasil dihapus dari server.", "ok");
+        } catch (e) {
+          showToast("Dihapus lokal, gagal hapus di server.", "warn");
+        }
+      } else {
+        showToast("SOP dihapus.", "ok");
+      }
+    }
+
+    // =========================================================================
+    // NAVIGASI & EDITOR SOP
+    // =========================================================================
+    function switchView(viewName) {
+      const dash = document.getElementById("dashboardView");
+      const edit = document.getElementById("editorView");
+      const navDash = document.getElementById("navDashboardBtn");
+      const navEdit = document.getElementById("navEditorBtn");
+
+      if (viewName === "dashboard") {
+        dash.classList.remove("hidden");
+        edit.classList.add("hidden");
+        navDash.className = "px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 text-white transition flex items-center gap-1.5";
+        navEdit.className = "px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5";
+        renderDashboard();
+      } else {
+        if (!currentSop) {
+          currentSop = JSON.parse(JSON.stringify(sopList[0] || createSampleSop()));
+        }
+        dash.classList.add("hidden");
+        edit.classList.remove("hidden");
+        navEdit.className = "px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 text-white transition flex items-center gap-1.5";
+        navDash.className = "px-3 py-1.5 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5";
+        populateEditorFields();
+        renderAllPreview();
+      }
+    }
+
+    function switchEditorTab(tabKey) {
+      ["identitas", "dasar", "pelaksana", "alur"].forEach(k => {
+        const btn = document.getElementById(`tabBtn-${k}`);
+        const panel = document.getElementById(`tabPanel-${k}`);
+        if (k === tabKey) {
+          btn.className = "py-2.5 text-center border-b-2 border-emerald-500 text-emerald-400 bg-slate-800/40";
+          panel.classList.remove("hidden");
+        } else {
+          btn.className = "py-2.5 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200";
+          panel.classList.add("hidden");
+        }
+      });
+    }
+
+    function createNewSop() {
+      const defaultSub = selectedSubTimFilter !== "ALL" ? selectedSubTimFilter : SUB_TIM_LIST[0];
+      currentSop = {
+        id: "",
+        subTim: defaultSub,
+        nomorSop: "001/B.OSDM/KP.02/11/2026",
+        namaSop: "SOP Baru Tim Pokja Mutasi",
+        unitKerja: "BIRO ORGANISASI DAN SUMBER DAYA MANUSIA",
+        status: "Draf",
+        version: 0,
+        updatedBy: document.getElementById("operatorNameInput").value.trim() || "Operator Pokja",
+        updatedAt: new Date().toISOString(),
+        tglBuat: "29 November 2026",
+        tglRevisi: "-",
+        tglEfektif: "1 Desember 2026",
+        jabatanPengesah: "Kepala Biro Organisasi dan Sumber Daya Manusia",
+        namaPengesah: "",
+        dasarHukum: [
+          "Undang-Undang Nomor 20 Tahun 2023 tentang Aparatur Sipil Negara.",
+          "Peraturan Pemerintah Nomor 11 Tahun 2017 tentang Manajemen Pegawai Negeri Sipil."
+        ],
+        kualifikasi: [
+          "Memahami regulasi manajemen ASN dan tata naskah dinas.",
+          "Mampu mengoperasikan sistem informasi kepegawaian dan aplikasi perkantoran."
+        ],
+        keterkaitan: [
+          "SOP Administrasi Kepegawaian Biro OSDM"
+        ],
+        peralatan: [
+          "Komputer/laptop, printer, scanner, dan jaringan internet."
+        ],
+        peringatan: [
+          "Apabila proses tidak dijalankan sesuai ketentuan, maka pelayanan administrasi akan terhambat."
+        ],
+        pencatatan: [
+          "Dokumen disimpan secara digital dan fisik sebagai arsip kepegawaian."
+        ],
+        actors: [
+          "Unit Kerja Pengusul",
+          "Pengelola Kepegawaian",
+          "Ketua Tim",
+          "Kepala Biro OSDM"
+        ],
+        steps: [
+          {
+            kegiatan: "Mengajukan permohonan dan kelengkapan berkas usulan",
+            actorIndex: 0,
+            symbol: "start",
+            noTargetIndex: null,
+            kelengkapan: "Surat pengantar dan berkas persyaratan",
+            waktu: "10 Menit",
+            output: "Berkas usulan diterima",
+            keterangan: ""
+          },
+          {
+            kegiatan: "Memverifikasi kelengkapan berkas; jika lengkap diproses lanjut, jika tidak lengkap dikembalikan ke pengusul",
+            actorIndex: 1,
+            symbol: "decision",
+            noTargetIndex: 0,
+            kelengkapan: "Berkas usulan",
+            waktu: "15 Menit",
+            output: "Hasil verifikasi berkas",
+            keterangan: "Verifikasi sistem"
+          },
+          {
+            kegiatan: "Menyusun konsep naskah dinas / surat keputusan dan menyampaikan ke Ketua Tim",
+            actorIndex: 1,
+            symbol: "process",
+            noTargetIndex: null,
+            kelengkapan: "Berkas terverifikasi",
+            waktu: "15 Menit",
+            output: "Konsep naskah dinas",
+            keterangan: ""
+          },
+          {
+            kegiatan: "Menandatangani dan mendistribusikan dokumen hasil layanan",
+            actorIndex: 3,
+            symbol: "end",
+            noTargetIndex: null,
+            kelengkapan: "Konsep naskah dinas terparaf",
+            waktu: "5 Menit",
+            output: "Dokumen resmi ditandatangani",
+            keterangan: ""
+          }
+        ]
+      };
+      switchView("editor");
+      switchEditorTab("identitas");
+    }
+
+    async function openSopInEditor(sopId) {
+      const found = sopList.find(x => x.id === sopId);
+      if (!found) return;
+      const full = await fetchSopDetailIfNeeded(found);
+      currentSop = JSON.parse(JSON.stringify(full));
+      if (!currentSop.actors) currentSop.actors = ["Pengusul", "Pengelola", "Pimpinan"];
+      if (!currentSop.steps) currentSop.steps = [];
+      switchView("editor");
+    }
+
+    function populateEditorFields() {
+      document.getElementById("editorVersionBadge").textContent = `v${currentSop.version || 1}`;
+      document.getElementById("inpSubTim").value = currentSop.subTim || SUB_TIM_LIST[0];
+      document.getElementById("inpStatus").value = currentSop.status === "Sesuai" ? "Sesuai" : "Draf";
+      document.getElementById("inpUnitKerja").value = currentSop.unitKerja || "";
+      document.getElementById("inpNamaSop").value = currentSop.namaSop || "";
+      document.getElementById("inpNomorSop").value = currentSop.nomorSop || "";
+      document.getElementById("inpTglBuat").value = currentSop.tglBuat || "";
+      document.getElementById("inpTglRevisi").value = currentSop.tglRevisi || "";
+      document.getElementById("inpTglEfektif").value = currentSop.tglEfektif || "";
+      document.getElementById("inpJabatanPengesah").value = currentSop.jabatanPengesah || "";
+      document.getElementById("inpNamaPengesah").value = currentSop.namaPengesah || "";
+
+      document.getElementById("inpDasarHukum").value = (currentSop.dasarHukum || []).join("\n");
+      document.getElementById("inpKualifikasi").value = (currentSop.kualifikasi || []).join("\n");
+      document.getElementById("inpKeterkaitan").value = (currentSop.keterkaitan || []).join("\n");
+      document.getElementById("inpPeralatan").value = (currentSop.peralatan || []).join("\n");
+      document.getElementById("inpPeringatan").value = (currentSop.peringatan || []).join("\n");
+      document.getElementById("inpPencatatan").value = (currentSop.pencatatan || []).join("\n");
+
+      renderActorsEditor();
+      renderStepsEditor();
+    }
+
+    function syncFormToState() {
+      currentSop.subTim = document.getElementById("inpSubTim").value;
+      currentSop.status = document.getElementById("inpStatus").value;
+      currentSop.unitKerja = document.getElementById("inpUnitKerja").value;
+      currentSop.namaSop = document.getElementById("inpNamaSop").value;
+      currentSop.nomorSop = document.getElementById("inpNomorSop").value;
+      currentSop.tglBuat = document.getElementById("inpTglBuat").value;
+      currentSop.tglRevisi = document.getElementById("inpTglRevisi").value;
+      currentSop.tglEfektif = document.getElementById("inpTglEfektif").value;
+      currentSop.jabatanPengesah = document.getElementById("inpJabatanPengesah").value;
+      currentSop.namaPengesah = document.getElementById("inpNamaPengesah").value;
+
+      currentSop.dasarHukum = splitLines(document.getElementById("inpDasarHukum").value);
+      currentSop.kualifikasi = splitLines(document.getElementById("inpKualifikasi").value);
+      currentSop.keterkaitan = splitLines(document.getElementById("inpKeterkaitan").value);
+      currentSop.peralatan = splitLines(document.getElementById("inpPeralatan").value);
+      currentSop.peringatan = splitLines(document.getElementById("inpPeringatan").value);
+      currentSop.pencatatan = splitLines(document.getElementById("inpPencatatan").value);
+
+      renderAllPreview();
+    }
+
+    function splitLines(txt) {
+      return txt.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    // =========================================================================
+    // EDITOR PELAKSANA (AKTOR)
+    // =========================================================================
+    function renderActorsEditor() {
+      const container = document.getElementById("actorsEditorList");
+      container.innerHTML = currentSop.actors.map((act, idx) => `
+        <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl p-2">
+          <span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+          <input type="text" value="${escapeAttr(act)}" oninput="updateActorName(${idx}, this.value)" class="flex-1 bg-transparent text-xs text-white focus:outline-none border-b border-transparent focus:border-emerald-500 py-1" />
+          <button onclick="removeActor(${idx})" class="text-slate-500 hover:text-rose-400 px-1.5 text-sm font-bold" title="Hapus pelaksana">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    function addActor() {
+      currentSop.actors.push(`Pelaksana ${currentSop.actors.length + 1}`);
+      renderActorsEditor();
+      renderStepsEditor();
+      renderAllPreview();
+    }
+
+    function updateActorName(idx, val) {
+      currentSop.actors[idx] = val;
+      renderAllPreview();
+    }
+
+    function removeActor(idx) {
+      if (currentSop.actors.length <= 1) {
+        showToast("Minimal harus ada 1 pelaksana.", "warn");
+        return;
+      }
+      currentSop.actors.splice(idx, 1);
+      currentSop.steps.forEach(st => {
+        if (st.actorIndex >= currentSop.actors.length) {
+          st.actorIndex = currentSop.actors.length - 1;
+        }
+      });
+      renderActorsEditor();
+      renderStepsEditor();
+      renderAllPreview();
+    }
+
+    // =========================================================================
+    // EDITOR LANGKAH KEGIATAN + SISIP BARIS TENGAH (AUTO-REINDEX PANAH)
+    // =========================================================================
+    function renderStepsEditor() {
+      const container = document.getElementById("stepsEditorList");
+      const actorOpts = currentSop.actors.map((a, i) => `<option value="${i}">${i + 1}. ${escapeHtml(a)}</option>`).join("");
+
+      container.innerHTML = currentSop.steps.map((st, idx) => {
+        const isDecision = st.symbol === "decision";
+        const targetOpts = currentSop.steps.map((targetSt, tIdx) => {
+          if (tIdx === idx) return "";
+          return `<option value="${tIdx}" ${st.noTargetIndex === tIdx ? "selected" : ""}>No. ${tIdx + 1} (${escapeHtml(currentSop.actors[targetSt.actorIndex] || '')})</option>`;
+        }).join("");
+
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold">No. ${idx + 1}</span>
+                <div class="flex items-center gap-1">
+                  <button onclick="moveStep(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 disabled:opacity-30 text-[10px]" title="Geser naik">▲</button>
+                  <button onclick="moveStep(${idx}, 1)" ${idx === currentSop.steps.length - 1 ? "disabled" : ""} class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 disabled:opacity-30 text-[10px]" title="Geser turun">▼</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="addStepAt(${idx + 1})" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition" title="Sisipkan baris baru tepat di bawah No. ${idx + 1}">
+                  + Sisip Baris
+                </button>
+                <button onclick="removeStepAt(${idx})" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition" title="Hapus baris">
+                  Hapus
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Uraian Kegiatan</label>
+              <textarea rows="2" oninput="updateStepField(${idx}, 'kegiatan', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-emerald-500 focus:outline-none">${escapeHtml(st.kegiatan)}</textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-400 mb-1">Pelaksana</label>
+                <select onchange="updateStepField(${idx}, 'actorIndex', Number(this.value))" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                  ${currentSop.actors.map((a, i) => `<option value="${i}" ${st.actorIndex === i ? "selected" : ""}>${i + 1}. ${escapeHtml(a)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-400 mb-1">Simbol Alur</label>
+                <select onchange="updateStepSymbol(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                  <option value="start" ${st.symbol === "start" ? "selected" : ""}>Mulai (Kapsul)</option>
+                  <option value="process" ${st.symbol === "process" ? "selected" : ""}>Proses (Kotak)</option>
+                  <option value="decision" ${st.symbol === "decision" ? "selected" : ""}>Keputusan Ya/Tidak (Belah Ketupat)</option>
+                  <option value="end" ${st.symbol === "end" ? "selected" : ""}>Selesai (Kapsul)</option>
+                </select>
+              </div>
+            </div>
+
+            ${isDecision ? `
+              <div class="bg-amber-950/30 border border-amber-500/30 rounded-lg p-2">
+                <label class="block text-[10px] font-bold text-amber-300 mb-1">Jika "Tidak" (Tidak Lengkap/Sesuai), Kembali ke Langkah:</label>
+                <select onchange="updateStepField(${idx}, 'noTargetIndex', this.value === '' ? null : Number(this.value))" class="w-full bg-slate-900 border border-amber-500/40 rounded-lg px-2 py-1.5 text-xs text-amber-100 focus:outline-none">
+                  <option value="">-- Pilih Nomor Langkah Tujuan --</option>
+                  ${targetOpts}
+                </select>
+              </div>
+            ` : ""}
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-400 mb-1">Kelengkapan</label>
+                <input type="text" value="${escapeAttr(st.kelengkapan || '')}" oninput="updateStepField(${idx}, 'kelengkapan', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-400 mb-1">Waktu</label>
+                <input type="text" value="${escapeAttr(st.waktu || '')}" oninput="updateStepField(${idx}, 'waktu', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-400 mb-1">Output</label>
+                <input type="text" value="${escapeAttr(st.output || '')}" oninput="updateStepField(${idx}, 'output', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-emerald-500/25 rounded-lg p-2">
+              <label class="block text-[10px] font-bold text-emerald-300 mb-1">Keterangan (Kolom Kanan SOP)</label>
+              <input type="text" value="${escapeAttr(st.keterangan || '')}" placeholder="Contoh: Menggunakan Aplikasi SIASN / SIMPEG..." oninput="updateStepField(${idx}, 'keterangan', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateStepField(idx, field, value) {
+      currentSop.steps[idx][field] = value;
+      renderAllPreview();
+    }
+
+    function updateStepSymbol(idx, sym) {
+      currentSop.steps[idx].symbol = sym;
+      if (sym === "decision" && (currentSop.steps[idx].noTargetIndex === null || currentSop.steps[idx].noTargetIndex === undefined)) {
+        currentSop.steps[idx].noTargetIndex = idx > 0 ? idx - 1 : 0;
+      }
+      renderStepsEditor();
+      renderAllPreview();
+    }
+
+    // Sisip baris baru pada posisi insertIdx dan auto-reindex panah "Tidak"
+    function addStepAt(insertIdx) {
+      const prevStep = currentSop.steps[insertIdx - 1];
+      const newStep = {
+        kegiatan: "Kegiatan baru (silakan sesuaikan uraian)",
+        actorIndex: prevStep ? prevStep.actorIndex : 0,
+        symbol: "process",
+        noTargetIndex: null,
+        kelengkapan: "Dokumen terkait",
+        waktu: "5 Menit",
+        output: "Hasil proses",
+        keterangan: ""
+      };
+
+      // Geser referensi target panah "Tidak" yang menunjuk >= insertIdx
+      currentSop.steps.forEach(st => {
+        if (typeof st.noTargetIndex === "number" && st.noTargetIndex >= insertIdx) {
+          st.noTargetIndex += 1;
+        }
+      });
+
+      currentSop.steps.splice(insertIdx, 0, newStep);
+      renderStepsEditor();
+      renderAllPreview();
+      showToast(`Baris baru disisipkan pada No. ${insertIdx + 1}. Panah alur disesuaikan otomatis.`, "ok");
+    }
+
+    function removeStepAt(removeIdx) {
+      if (currentSop.steps.length <= 1) {
+        showToast("Minimal harus terdapat 1 langkah kegiatan.", "warn");
+        return;
+      }
+      currentSop.steps.splice(removeIdx, 1);
+
+      // Auto-reindex referensi target panah "Tidak" setelah penghapusan
+      currentSop.steps.forEach((st, newIdx) => {
+        if (typeof st.noTargetIndex === "number") {
+          if (st.noTargetIndex === removeIdx) {
+            st.noTargetIndex = newIdx > 0 ? newIdx - 1 : 0;
+          } else if (st.noTargetIndex > removeIdx) {
+            st.noTargetIndex -= 1;
+          }
+        }
+      });
+
+      renderStepsEditor();
+      renderAllPreview();
+    }
+
+    function moveStep(idx, dir) {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= currentSop.steps.length) return;
+      const temp = currentSop.steps[idx];
+      currentSop.steps[idx] = currentSop.steps[targetIdx];
+      currentSop.steps[targetIdx] = temp;
+      renderStepsEditor();
+      renderAllPreview();
+    }
+
+    // =========================================================================
+    // RENDER PRATINJAU DOKUMEN SOP & GAMBAR PANAH FLOWCHART OTOMATIS
+    // =========================================================================
+    function renderAllPreview() {
+      if (!currentSop) return;
+
+      document.getElementById("prevUnitKerja").textContent = (currentSop.unitKerja || "").toUpperCase();
+      document.getElementById("prevNomorSop").textContent = currentSop.nomorSop || "";
+      document.getElementById("prevTglBuat").textContent = currentSop.tglBuat || "";
+      document.getElementById("prevTglRevisi").textContent = currentSop.tglRevisi || "";
+      document.getElementById("prevTglEfektif").textContent = currentSop.tglEfektif || "";
+      document.getElementById("prevJabatanPengesah").textContent = currentSop.jabatanPengesah || "";
+      document.getElementById("prevNamaPengesah").textContent = currentSop.namaPengesah ? currentSop.namaPengesah : ".....................................................";
+      document.getElementById("prevNamaSop").textContent = currentSop.namaSop || "";
+
+      renderBulletList("prevDasarHukum", currentSop.dasarHukum);
+      renderBulletList("prevKualifikasi", currentSop.kualifikasi);
+      renderBulletList("prevKeterkaitan", currentSop.keterkaitan);
+      renderBulletList("prevPeralatan", currentSop.peralatan);
+      renderBulletList("prevPeringatan", currentSop.peringatan);
+      renderBulletList("prevPencatatan", currentSop.pencatatan);
+
+      document.getElementById("previewStepSummary").textContent = `${currentSop.steps.length} Langkah Kegiatan • ${currentSop.actors.length} Pelaksana`;
+
+      renderFlowTable();
+      requestAnimationFrame(() => redrawFlowArrows());
+    }
+
+    function renderBulletList(elId, arr) {
+      const el = document.getElementById(elId);
+      if (!arr || arr.length === 0) {
+        el.innerHTML = "<li>-</li>";
+        return;
+      }
+      el.innerHTML = arr.map(line => `<li>${escapeHtml(line)}</li>`).join("");
+    }
+
+    let pageOrientation = "landscape";
+
+    function setPageOrientation(orient) {
+      pageOrientation = orient === "portrait" ? "portrait" : "landscape";
+      const paper = document.getElementById("sopPaper");
+      const btnL = document.getElementById("btnOrientLandscape");
+      const btnP = document.getElementById("btnOrientPortrait");
+      const dynStyle = document.getElementById("dynamicPrintPageStyle");
+
+      if (pageOrientation === "portrait") {
+        paper.classList.add("orientation-portrait");
+        btnP.className = "px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition";
+        btnL.className = "px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition";
+        if (dynStyle) {
+          dynStyle.textContent = "@media print { @page { size: A4 portrait; margin: 9mm 10mm; } }";
+        }
+      } else {
+        paper.classList.remove("orientation-portrait");
+        btnL.className = "px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition";
+        btnP.className = "px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition";
+        if (dynStyle) {
+          dynStyle.textContent = "@media print { @page { size: A4 landscape; margin: 10mm 12mm; } }";
+        }
+      }
+
+      renderAllPreview();
+    }
+
+    function renderFlowTable() {
+      const actors = currentSop.actors;
+      const actorCount = actors.length;
+      const isPortrait = pageOrientation === "portrait";
+
+      // Proporsi kolom terkalibrasi khusus untuk A4 Landscape vs A4 Portrait
+      const totalActorPct = isPortrait ? 34 : 38;
+      const actorColWidth = (totalActorPct / actorCount).toFixed(2);
+
+      const colGroup = document.getElementById("flowColGroup");
+      let colsHtml = isPortrait
+        ? `<col style="width: 4%;" /><col style="width: 24%;" />`
+        : `<col style="width: 3.5%;" /><col style="width: 22.5%;" />`;
+      for (let i = 0; i < actorCount; i++) {
+        colsHtml += `<col style="width: ${actorColWidth}%;" />`;
+      }
+      colsHtml += isPortrait
+        ? `<col style="width: 11%;" /><col style="width: 6.5%;" /><col style="width: 11.5%;" /><col style="width: 9%;" />`
+        : `<col style="width: 10%;" /><col style="width: 6%;" /><col style="width: 11%;" /><col style="width: 9%;" />`;
+      colGroup.innerHTML = colsHtml;
+
+      // Table Header
+      const thead = document.getElementById("flowTableHead");
+      thead.innerHTML = `
+        <tr>
+          <th rowspan="2" class="flow-header-th">No</th>
+          <th rowspan="2" class="flow-header-th">Kegiatan</th>
+          <th colspan="${actorCount}" class="flow-header-th">PELAKSANA</th>
+          <th colspan="3" class="flow-header-th">MUTU BAKU</th>
+          <th rowspan="2" class="flow-header-th">KETERANGAN</th>
+        </tr>
+        <tr>
+          ${actors.map(a => `<th class="flow-header-th" style="font-size: 7.5pt; padding: 3px 2px;">${escapeHtml(a)}</th>`).join("")}
+          <th class="flow-header-th" style="font-size: 8pt;">Kelengkapan</th>
+          <th class="flow-header-th" style="font-size: 8pt;">Waktu</th>
+          <th class="flow-header-th" style="font-size: 8pt;">Output</th>
+        </tr>
+      `;
+
+      // Table Body
+      const tbody = document.getElementById("flowTableBody");
+      tbody.innerHTML = currentSop.steps.map((st, sIdx) => {
+        let actorCells = "";
+        for (let aIdx = 0; aIdx < actorCount; aIdx++) {
+          if (st.actorIndex === aIdx) {
+            actorCells += `<td style="text-align: center; vertical-align: middle; padding: 4px 2px;">${renderSymbolSvg(st.symbol, sIdx, aIdx)}</td>`;
+          } else {
+            actorCells += `<td></td>`;
+          }
+        }
+
+        return `
+          <tr class="step-row">
+            <td style="text-align: center; font-weight: bold;">${sIdx + 1}</td>
+            <td>${escapeHtml(st.kegiatan)}</td>
+            ${actorCells}
+            <td style="font-size: 8pt;">${escapeHtml(st.kelengkapan || "")}</td>
+            <td style="text-align: center; font-size: 8pt;">${escapeHtml(st.waktu || "")}</td>
+            <td style="font-size: 8pt;">${escapeHtml(st.output || "")}</td>
+            <td style="font-size: 8pt;">${escapeHtml(st.keterangan || "")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderSymbolSvg(symbol, sIdx, aIdx) {
+      const idAttr = `id="sym-${sIdx}-${aIdx}"`;
+      const isPortrait = pageOrientation === "portrait";
+      if (symbol === "start" || symbol === "end") {
+        const w = isPortrait ? 34 : 44;
+        const h = isPortrait ? 20 : 24;
+        return `
+          <svg ${idAttr} width="${w}" height="${h}" viewBox="0 0 44 24" style="display:inline-block; overflow:visible;">
+            <rect x="2" y="2" width="40" height="20" rx="10" ry="10" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+          </svg>
+        `;
+      }
+      if (symbol === "decision") {
+        const w = isPortrait ? 34 : 42;
+        const h = isPortrait ? 28 : 34;
+        return `
+          <svg ${idAttr} width="${w}" height="${h}" viewBox="0 0 42 34" style="display:inline-block; overflow:visible;">
+            <polygon points="21,2 40,17 21,32 2,17" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+          </svg>
+        `;
+      }
+      const w = isPortrait ? 34 : 42;
+      const h = isPortrait ? 22 : 26;
+      return `
+        <svg ${idAttr} width="${w}" height="${h}" viewBox="0 0 42 26" style="display:inline-block; overflow:visible;">
+          <rect x="2" y="2" width="38" height="22" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+        </svg>
+      `;
+    }
+
+    function redrawFlowArrows() {
+      const container = document.getElementById("flowContainer");
+      const table = document.getElementById("sopFlowTable");
+      const svg = document.getElementById("flowSvgOverlay");
+      if (!container || !table || !svg || !currentSop) return;
+
+      const rectContainer = table.getBoundingClientRect();
+      svg.setAttribute("width", rectContainer.width);
+      svg.setAttribute("height", rectContainer.height);
+      svg.setAttribute("viewBox", `0 0 ${rectContainer.width} ${rectContainer.height}`);
+
+      const nodes = [];
+      currentSop.steps.forEach((st, sIdx) => {
+        const el = document.getElementById(`sym-${sIdx}-${st.actorIndex}`);
+        if (el) {
+          const r = el.getBoundingClientRect();
+          nodes[sIdx] = {
+            cx: (r.left - rectContainer.left) + r.width / 2,
+            cy: (r.top - rectContainer.top) + r.height / 2,
+            top: r.top - rectContainer.top,
+            bottom: (r.top - rectContainer.top) + r.height,
+            left: r.left - rectContainer.left,
+            right: (r.left - rectContainer.left) + r.width,
+            symbol: st.symbol,
+            noTargetIndex: st.noTargetIndex,
+            actorIndex: st.actorIndex
+          };
+        }
+      });
+
+      let svgContent = `
+        <defs>
+          <marker id="arrowBlack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000" />
+          </marker>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c" />
+          </marker>
+        </defs>
+      `;
+
+      // Gambar panah alur utama (Lanjut / Ya)
+      for (let i = 0; i < nodes.length - 1; i++) {
+        const curr = nodes[i];
+        const next = nodes[i + 1];
+        if (!curr || !next) continue;
+
+        const isDecision = curr.symbol === "decision";
+        let d = "";
+        let labelX = curr.cx + 4;
+        let labelY = curr.bottom + 11;
+
+        if (Math.abs(curr.cx - next.cx) < 4) {
+          // Lurus ke bawah
+          d = `M ${curr.cx} ${curr.bottom} L ${next.cx} ${next.top - 2}`;
+        } else {
+          // Turun dari bawah simbol saat ini, belok horizontal ke kolom pelaksana berikutnya, lalu turun ke atas simbol berikutnya
+          const midY = curr.bottom + (next.top - curr.bottom) * 0.45;
+          d = `M ${curr.cx} ${curr.bottom} L ${curr.cx} ${midY} L ${next.cx} ${midY} L ${next.cx} ${next.top - 2}`;
+        }
+
+        svgContent += `<path d="${d}" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#arrowBlack)" />`;
+
+        if (isDecision) {
+          svgContent += `
+            <rect x="${labelX - 2}" y="${labelY - 8}" width="16" height="10" fill="#ffffff" opacity="0.9"/>
+            <text x="${labelX}" y="${labelY}" font-family="Arial" font-size="8" font-weight="bold" fill="#000000">Ya</text>
+          `;
+        }
+      }
+
+      // Gambar panah cabang "Tidak" (dikembalikan ke pengelola / pengusul)
+      let feedbackCounter = 0;
+      for (let i = 0; i < nodes.length; i++) {
+        const curr = nodes[i];
+        if (!curr || curr.symbol !== "decision") continue;
+        const targetIdx = curr.noTargetIndex;
+        if (typeof targetIdx !== "number" || !nodes[targetIdx] || targetIdx === i) continue;
+
+        const target = nodes[targetIdx];
+        feedbackCounter++;
+
+        // Tentukan arah keluar dari sisi kiri atau kanan belah ketupat
+        const goLeft = target.cx <= curr.cx;
+        let d = "";
+        let txtX = 0;
+        let txtY = curr.cy - 4;
+
+        if (goLeft) {
+          const laneOffset = 14 + (feedbackCounter % 3) * 5;
+          const turnX = Math.min(curr.left - 12, target.left - laneOffset);
+          d = `M ${curr.left} ${curr.cy} L ${turnX} ${curr.cy} L ${turnX} ${target.cy} L ${target.left - 2} ${target.cy}`;
+          txtX = curr.left - 26;
+        } else {
+          const laneOffset = 14 + (feedbackCounter % 3) * 5;
+          const turnX = Math.max(curr.right + 12, target.right + laneOffset);
+          d = `M ${curr.right} ${curr.cy} L ${turnX} ${curr.cy} L ${turnX} ${target.cy} L ${target.right + 2} ${target.cy}`;
+          txtX = curr.right + 4;
+        }
+
+        svgContent += `<path d="${d}" fill="none" stroke="#b91c1c" stroke-width="1.25" stroke-dasharray="3,2" marker-end="url(#arrowRed)" />`;
+        svgContent += `
+          <rect x="${txtX - 1}" y="${txtY - 8}" width="24" height="10" fill="#ffffff" opacity="0.92"/>
+          <text x="${txtX}" y="${txtY}" font-family="Arial" font-size="7.5" font-weight="bold" fill="#b91c1c">Tidak</text>
+        `;
+      }
+
+      svg.innerHTML = svgContent;
+    }
+
+    // =========================================================================
+    // PENYIMPANAN SOP DENGAN ANTI-TABRAKAN (OPTIMISTIC VERSION GUARD)
+    // =========================================================================
+    async function saveCurrentSop(forceOverwrite = false) {
+      syncFormToState();
+      const operator = document.getElementById("operatorNameInput").value.trim() || "Operator Pokja";
+      currentSop.updatedBy = operator;
+      currentSop.updatedAt = new Date().toISOString();
+
+      const btn = document.getElementById("saveSopBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      // Jika belum terkoneksi GAS, simpan ke localStorage
+      if (!gasUrl) {
+        if (!currentSop.id) {
+          currentSop.id = "LOCAL-" + Date.now();
+        }
+        currentSop.version = (currentSop.version || 0) + 1;
+        upsertLocalSop(currentSop);
+        document.getElementById("editorVersionBadge").textContent = `v${currentSop.version}`;
+        btn.disabled = false;
+        btn.innerHTML = `Simpan SOP`;
+        showToast("SOP disimpan di browser lokal (Atur URL GAS agar tersimpan ke server bersama).", "ok");
+        return;
+      }
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "save",
+            id: currentSop.id && !currentSop.id.startsWith("LOCAL-") ? currentSop.id : "",
+            subTim: currentSop.subTim,
+            nomorSop: currentSop.nomorSop,
+            namaSop: currentSop.namaSop,
+            unitKerja: currentSop.unitKerja,
+            status: currentSop.status,
+            version: currentSop.version || 0,
+            updatedBy: operator,
+            forceOverwrite: forceOverwrite,
+            payload: currentSop
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.status === "conflict") {
+          document.getElementById("conflictMessageText").textContent =
+            `${data.message} Anda sedang mengedit versi v${currentSop.version}. Pilih tindakan di bawah ini agar pekerjaan rekan sub-tim tidak tertimpa secara tidak sengaja.`;
+          document.getElementById("conflictModal").classList.remove("hidden");
+          return;
+        }
+
+        if (data.status === "busy") {
+          showToast(data.message, "warn");
+          return;
+        }
+
+        if (data.status === "ok" && data.item) {
+          currentSop.id = data.item.id;
+          currentSop.version = data.item.version;
+          currentSop.updatedAt = data.item.updatedAt;
+          upsertLocalSop(currentSop);
+          document.getElementById("editorVersionBadge").textContent = `v${currentSop.version}`;
+          updateSyncBadge("ok", "Tersimpan di Server");
+          showToast(data.message || "SOP berhasil disimpan!", "ok");
+        } else {
+          showToast(data.message || "Gagal menyimpan ke server.", "error");
+        }
+      } catch (err) {
+        showToast("Terjadi gangguan jaringan saat menyimpan ke server.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          Simpan SOP
+        `;
+      }
+    }
+
+    function upsertLocalSop(sopObj) {
+      const idx = sopList.findIndex(x => x.id === sopObj.id);
+      const copy = JSON.parse(JSON.stringify(sopObj));
+      copy.jumlahLangkah = copy.steps ? copy.steps.length : 0;
+      if (idx !== -1) {
+        sopList[idx] = copy;
+      } else {
+        sopList.unshift(copy);
+      }
+      saveToLocalCache();
+    }
+
+    async function reloadLatestConflictSop() {
+      document.getElementById("conflictModal").classList.add("hidden");
+      if (!currentSop || !currentSop.id) return;
+      const latest = await fetchSopDetailIfNeeded({ id: currentSop.id });
+      currentSop = JSON.parse(JSON.stringify(latest));
+      populateEditorFields();
+      renderAllPreview();
+      showToast("Berhasil memuat versi terbaru dari server.", "ok");
+    }
+
+    function forceSaveConflictSop() {
+      document.getElementById("conflictModal").classList.add("hidden");
+      saveCurrentSop(true);
+    }
+
+    // =========================================================================
+    // EKSPOR MICROSOFT WORD (.DOC) PRESISI A4 LANDSCAPE DENGAN GAMBAR PANAH HD
+    // =========================================================================
+    async function exportToWordDoc() {
+      const btn = document.getElementById("exportDocBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyiapkan Word...";
+
+      try {
+        redrawFlowArrows();
+        await new Promise(r => setTimeout(r, 120));
+
+        const flowContainer = document.getElementById("flowContainer");
+        const canvas = await html2canvas(flowContainer, {
+          scale: 2.4,
+          backgroundColor: "#ffffff",
+          useCORS: true
+        });
+        const flowImgDataUrl = canvas.toDataURL("image/png");
+
+        const logoSvgEl = document.getElementById("kemensosLogoSvg");
+        const logoCanvas = await html2canvas(logoSvgEl, {
+          scale: 2,
+          backgroundColor: "#ffffff"
+        });
+        const logoImgDataUrl = logoCanvas.toDataURL("image/png");
+
+        const renderWordList = (arr) => {
+          if (!arr || arr.length === 0) return "<p style='margin:0;'>-</p>";
+          return `<ol style="margin:0 0 0 16px; padding:0; font-size:8.5pt;">${arr.map(x => `<li style="margin-bottom:2px;">${escapeHtml(x)}</li>`).join("")}</ol>`;
+        };
+
+        const wordHtml = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                xmlns:w="urn:schemas-microsoft-com:office:word"
+                xmlns="http://www.w3.org/TR/REC-html40">
+          <head>
+            <meta charset="utf-8" />
+            <title>${escapeHtml(currentSop.namaSop)}</title>
+            <!--[if gte mso 9]>
+            <xml>
+              <w:WordDocument>
+                <w:View>Print</w:View>
+                <w:Zoom>100</w:Zoom>
+                <w:DoNotOptimizeForBrowser/>
+              </w:WordDocument>
+            </xml>
+            <![endif]-->
+            <style>
+              @page Section1 {
+                size: ${pageOrientation === "portrait" ? "21.0cm 29.7cm" : "29.7cm 21.0cm"};
+                mso-page-orientation: ${pageOrientation};
+                margin: ${pageOrientation === "portrait" ? "1.0cm 1.1cm 1.0cm 1.1cm" : "1.2cm 1.4cm 1.2cm 1.4cm"};
+              }
+              div.Section1 { page: Section1; }
+              body {
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: ${pageOrientation === "portrait" ? "8pt" : "9pt"};
+                color: #000000;
+              }
+              table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+              }
+              td, th {
+                border: 1pt solid #000000;
+                padding: ${pageOrientation === "portrait" ? "3pt 4.5pt" : "4pt 6pt"};
+                vertical-align: top;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: ${pageOrientation === "portrait" ? "7.8pt" : "8.5pt"};
+              }
+              .sec-hdr {
+                font-weight: bold;
+                background-color: #f1f5f9;
+                text-transform: uppercase;
+              }
+            </style>
+            <style id="dynamicPrintPageStyle">@media print { @page { size: A4 landscape; margin: 10mm 12mm; } }</style>
+</head>
+          <body>
+            <div class="Section1">
+              <table>
+                <colgroup>
+                  <col style="width:50%;" />
+                  <col style="width:18%;" />
+                  <col style="width:32%;" />
+                </colgroup>
+                <tr>
+                  <td rowspan="5" style="text-align:center; vertical-align:middle;">
+                    <img src="${logoImgDataUrl}" width="48" height="52" /><br/>
+                    <strong style="font-size:9.5pt;">KEMENTERIAN SOSIAL REPUBLIK INDONESIA</strong><br/>
+                    <strong style="font-size:9pt;">${escapeHtml((currentSop.unitKerja || "").toUpperCase())}</strong>
+                  </td>
+                  <td class="sec-hdr">NOMOR SOP</td>
+                  <td><strong>${escapeHtml(currentSop.nomorSop || "")}</strong></td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">TGL. PEMBUATAN</td>
+                  <td>${escapeHtml(currentSop.tglBuat || "")}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">TGL. REVISI</td>
+                  <td>${escapeHtml(currentSop.tglRevisi || "")}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">TGL. EFEKTIF</td>
+                  <td>${escapeHtml(currentSop.tglEfektif || "")}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">DISAHKAN OLEH</td>
+                  <td style="text-align:center;">
+                    <strong>${escapeHtml(currentSop.jabatanPengesah || "")}</strong><br/><br/><br/>
+                    <strong>${escapeHtml(currentSop.namaPengesah || ".....................................................")}</strong>
+                  </td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td class="sec-hdr">NAMA SOP</td>
+                  <td><strong>${escapeHtml(currentSop.namaSop || "")}</strong></td>
+                </tr>
+              </table>
+
+              <table style="margin-top:-1pt;">
+                <colgroup>
+                  <col style="width:50%;" />
+                  <col style="width:50%;" />
+                </colgroup>
+                <tr>
+                  <td class="sec-hdr">DASAR HUKUM</td>
+                  <td class="sec-hdr">KUALIFIKASI PELAKSANA</td>
+                </tr>
+                <tr>
+                  <td>${renderWordList(currentSop.dasarHukum)}</td>
+                  <td>${renderWordList(currentSop.kualifikasi)}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">KETERKAITAN</td>
+                  <td class="sec-hdr">PERALATAN / PERLENGKAPAN</td>
+                </tr>
+                <tr>
+                  <td>${renderWordList(currentSop.keterkaitan)}</td>
+                  <td>${renderWordList(currentSop.peralatan)}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">PERINGATAN</td>
+                  <td class="sec-hdr">PENCATATAN DAN PENDATAAN</td>
+                </tr>
+                <tr>
+                  <td>${renderWordList(currentSop.peringatan)}</td>
+                  <td>${renderWordList(currentSop.pencatatan)}</td>
+                </tr>
+              </table>
+
+              <div style="margin-top: 4pt; text-align: center;">
+                <img src="${flowImgDataUrl}" style="width: 100%; height: auto; border: 1pt solid #000000;" />
+              </div>
+            </div>
+          </body>
+          </html>
+        `;
+
+        const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const safeName = (currentSop.namaSop || "SOP_Pokja_Mutasi").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        a.href = url;
+        const orientLabel = pageOrientation === "portrait" ? "Portrait" : "Landscape";
+        a.download = `SOP_${safeName}_${orientLabel}.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast(`Dokumen Word (.doc) A4 ${orientLabel} berhasil diunduh!`, "ok");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal mengekspor dokumen Word.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download Word (.doc)
+        `;
+      }
+    }
+
+    // =========================================================================
+    // MODAL KONEKSI GAS & UTILITAS
+    // =========================================================================
+    function openConfigModal() {
+      document.getElementById("gasUrlInput").value = gasUrl;
+      document.getElementById("gasTestResult").classList.add("hidden");
+      document.getElementById("configModal").classList.remove("hidden");
+    }
+
+    function closeConfigModal() {
+      document.getElementById("configModal").classList.add("hidden");
+    }
+
+    async function testGasConnection() {
+      const urlVal = document.getElementById("gasUrlInput").value.trim();
+      const box = document.getElementById("gasTestResult");
+      if (!urlVal) {
+        box.className = "p-2.5 rounded-lg text-xs bg-amber-950/50 border border-amber-500/40 text-amber-300";
+        box.textContent = "Masukkan URL Web App Google Apps Script terlebih dahulu.";
+        box.classList.remove("hidden");
+        return;
+      }
+      box.className = "p-2.5 rounded-lg text-xs bg-slate-800 text-slate-300";
+      box.textContent = "Menghubungi server Google Apps Script...";
+      box.classList.remove("hidden");
+
+      try {
+        const res = await fetch(`${urlVal}?action=ping&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === "ok") {
+          box.className = "p-2.5 rounded-lg text-xs bg-emerald-950/60 border border-emerald-500/40 text-emerald-300";
+          box.textContent = "Berhasil terhubung! API SOP Pokja Mutasi siap digunakan.";
+        } else {
+          box.className = "p-2.5 rounded-lg text-xs bg-rose-950/60 border border-rose-500/40 text-rose-300";
+          box.textContent = "Server merespons dengan error: " + (data.message || "Tidak dikenal");
+        }
+      } catch (e) {
+        box.className = "p-2.5 rounded-lg text-xs bg-rose-950/60 border border-rose-500/40 text-rose-300";
+        box.textContent = "Gagal terhubung. Pastikan deploy Web App diatur ke 'Anyone' (Siapa saja).";
+      }
+    }
+
+    function saveGasUrl() {
+      gasUrl = document.getElementById("gasUrlInput").value.trim();
+      localStorage.setItem(STORAGE_KEY_GAS_URL, gasUrl);
+      closeConfigModal();
+      updateSyncBadge();
+      if (gasUrl) {
+        syncFromServer(true);
+      } else {
+        showToast("URL dihapus. Aplikasi berjalan dalam Mode Lokal.", "warn");
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = "ok") {
+      const box = document.getElementById("toastBox");
+      const dot = document.getElementById("toastDot");
+      const txt = document.getElementById("toastMsg");
+      txt.textContent = msg;
+      dot.className = "w-2.5 h-2.5 rounded-full shrink-0 " + (
+        type === "error" ? "bg-rose-500" : type === "warn" ? "bg-amber-400" : "bg-emerald-400"
+      );
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 3800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatDateShort(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch (e) {
+        return isoStr;
+      }
+    }
+  </script>
+</body>
+</html>
