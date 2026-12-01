@@ -128,23 +128,37 @@
 
     @media print {
       @page {
-        margin: 10mm 11mm;
+        margin: 8mm 10mm;
       }
       html, body {
         background: #ffffff !important;
         color: #000000 !important;
         margin: 0 !important;
         padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
       .no-print { display: none !important; }
-      #editorView { display: block !important; height: auto !important; overflow: visible !important; }
+      #editorView {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      #editorView > section {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
       #previewScrollArea {
         padding: 0 !important;
         overflow: visible !important;
         background: #ffffff !important;
         display: block !important;
+        height: auto !important;
       }
       .sop-paper {
         width: 100% !important;
@@ -153,8 +167,25 @@
         padding: 0 !important;
         margin: 0 !important;
       }
-      .sop-table thead { display: table-header-group; }
-      .step-row { break-inside: avoid; page-break-inside: avoid; }
+      .sop-table, .sop-header-meta {
+        width: 100% !important;
+        page-break-inside: auto;
+      }
+      .sop-table thead {
+        display: table-header-group;
+      }
+      .sop-table tr, .step-row {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      #flowContainer {
+        position: relative !important;
+        width: 100% !important;
+      }
+      #flowSvgOverlay {
+        width: 100% !important;
+        height: 100% !important;
+      }
     }
   </style>
   <style id="dynamicPrintPageStyle">@media print { @page { size: A4 landscape; margin: 10mm 12mm; } }</style>
@@ -484,7 +515,7 @@
           <button onclick="redrawFlowArrows()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
             Rapikan Panah
           </button>
-          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center gap-1.5">
+          <button onclick="printSopDocument()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
             Cetak / Simpan PDF
           </button>
@@ -1953,37 +1984,240 @@
     }
 
     // =========================================================================
-    // EKSPOR MICROSOFT WORD (.DOC) PRESISI A4 LANDSCAPE DENGAN GAMBAR PANAH HD
+    // CETAK / SIMPAN PDF PRESISI (SINKRONISASI PANAH SEBELUM PRINT)
     // =========================================================================
+    function printSopDocument() {
+      redrawFlowArrows();
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    window.addEventListener("beforeprint", () => {
+      if (!document.getElementById("editorView").classList.contains("hidden")) {
+        redrawFlowArrows();
+      }
+    });
+
+    window.addEventListener("afterprint", () => {
+      if (!document.getElementById("editorView").classList.contains("hidden")) {
+        setTimeout(() => redrawFlowArrows(), 100);
+      }
+    });
+
+    // =========================================================================
+    // EKSPOR MICROSOFT WORD (.DOC) ANTI-GAGAL (PURE CANVAS RASTER + NATIVE WORD TABLE)
+    // =========================================================================
+    function svgElementToPngDataUrl(svgEl, scale = 2.5) {
+      return new Promise((resolve, reject) => {
+        try {
+          const clone = svgEl.cloneNode(true);
+          clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          const w = parseFloat(clone.getAttribute("width")) || svgEl.getBoundingClientRect().width || 100;
+          const h = parseFloat(clone.getAttribute("height")) || svgEl.getBoundingClientRect().height || 100;
+          clone.setAttribute("width", w);
+          clone.setAttribute("height", h);
+
+          const xml = new XMLSerializer().serializeToString(clone);
+          const svgBase64 = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
+
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(w * scale);
+            canvas.height = Math.ceil(h * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve({ dataUrl: canvas.toDataURL("image/png"), width: w, height: h });
+          };
+          img.onerror = (err) => reject(err);
+          img.src = svgBase64;
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }
+
+    function renderFlowchartSnapshotPng(scale = 2.5) {
+      // Gambar ulang seluruh tabel alur + simbol + panah di atas Canvas 2D murni tanpa html2canvas
+      redrawFlowArrows();
+      const table = document.getElementById("sopFlowTable");
+      const overlaySvg = document.getElementById("flowSvgOverlay");
+      const tRect = table.getBoundingClientRect();
+      const totalW = Math.ceil(tRect.width);
+      const totalH = Math.ceil(tRect.height);
+
+      return new Promise((resolve, reject) => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = totalW * scale;
+          canvas.height = totalH * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.scale(scale, scale);
+
+          // Background putih bersih
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, totalW, totalH);
+
+          // Gambar sel-sel tabel beserta teks & simbol SVG di dalamnya
+          const cells = table.querySelectorAll("th, td");
+          cells.forEach(cell => {
+            const r = cell.getBoundingClientRect();
+            const x = r.left - tRect.left;
+            const y = r.top - tRect.top;
+            const w = r.width;
+            const h = r.height;
+
+            // Background header
+            if (cell.tagName === "TH") {
+              ctx.fillStyle = "#e2e8f0";
+              ctx.fillRect(x, y, w, h);
+            }
+
+            // Border hitam presisi
+            ctx.strokeStyle = "#000000";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y, w, h);
+
+            // Jika sel memiliki simbol SVG (Mulai/Proses/Keputusan/Selesai)
+            const symSvg = cell.querySelector("svg");
+            if (symSvg) {
+              const sr = symSvg.getBoundingClientRect();
+              const sx = sr.left - tRect.left;
+              const sy = sr.top - tRect.top;
+              const sw = sr.width;
+              const sh = sr.height;
+              const rectEl = symSvg.querySelector("rect");
+              const polyEl = symSvg.querySelector("polygon");
+
+              ctx.fillStyle = "#ffffff";
+              ctx.strokeStyle = "#000000";
+              ctx.lineWidth = 1.5;
+
+              if (rectEl) {
+                const rxAttr = parseFloat(rectEl.getAttribute("rx") || "0");
+                if (rxAttr > 0) {
+                  // Kapsul (Start / End)
+                  const rad = Math.min(sw / 2, sh / 2);
+                  ctx.beginPath();
+                  ctx.moveTo(sx + rad, sy + 2);
+                  ctx.lineTo(sx + sw - rad, sy + 2);
+                  ctx.arcTo(sx + sw - 2, sy + 2, sx + sw - 2, sy + sh / 2, rad - 2);
+                  ctx.arcTo(sx + sw - 2, sy + sh - 2, sx + sw - rad, sy + sh - 2, rad - 2);
+                  ctx.lineTo(sx + rad, sy + sh - 2);
+                  ctx.arcTo(sx + 2, sy + sh - 2, sx + 2, sy + sh / 2, rad - 2);
+                  ctx.arcTo(sx + 2, sy + 2, sx + rad, sy + 2, rad - 2);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.stroke();
+                } else {
+                  // Kotak Proses
+                  ctx.fillRect(sx + 2, sy + 2, sw - 4, sh - 4);
+                  ctx.strokeRect(sx + 2, sy + 2, sw - 4, sh - 4);
+                }
+              } else if (polyEl) {
+                // Belah Ketupat (Decision)
+                ctx.beginPath();
+                ctx.moveTo(sx + sw / 2, sy + 2);
+                ctx.lineTo(sx + sw - 2, sy + sh / 2);
+                ctx.lineTo(sx + sw / 2, sy + sh - 2);
+                ctx.lineTo(sx + 2, sy + sh / 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+              }
+              return;
+            }
+
+            // Render teks di dalam sel dengan word-wrap rapi
+            const text = (cell.innerText || "").trim();
+            if (!text) return;
+
+            const isHeader = cell.tagName === "TH";
+            const style = window.getComputedStyle(cell);
+            const isCenter = style.textAlign === "center" || isHeader;
+            const fontSize = isHeader ? (pageOrientation === "portrait" ? 9.5 : 10.5) : (pageOrientation === "portrait" ? 9.5 : 10.5);
+
+            ctx.fillStyle = "#000000";
+            ctx.font = `${isHeader || style.fontWeight >= 600 ? "bold" : "normal"} ${fontSize}px Arial, sans-serif`;
+            ctx.textBaseline = "top";
+
+            const padX = 5;
+            const maxTextW = Math.max(10, w - padX * 2);
+            const words = text.split(/\s+/);
+            const lines = [];
+            let currentLine = "";
+
+            words.forEach(word => {
+              const testLine = currentLine ? currentLine + " " + word : word;
+              if (ctx.measureText(testLine).width <= maxTextW) {
+                currentLine = testLine;
+              } else {
+                if (currentLine) lines.push(currentLine);
+                currentLine = word;
+              }
+            });
+            if (currentLine) lines.push(currentLine);
+
+            const lineHeight = fontSize * 1.28;
+            const totalTextH = lines.length * lineHeight;
+            let startY = y + Math.max(4, (h - totalTextH) / 2);
+
+            lines.forEach((ln, lIdx) => {
+              const drawY = startY + lIdx * lineHeight;
+              if (drawY + lineHeight <= y + h + 2) {
+                if (isCenter) {
+                  const lw = ctx.measureText(ln).width;
+                  ctx.fillText(ln, x + Math.max(padX, (w - lw) / 2), drawY);
+                } else {
+                  ctx.fillText(ln, x + padX, drawY);
+                }
+              }
+            });
+          });
+
+          // Tempelkan lapisan panah SVG di atas tabel
+          const cloneSvg = overlaySvg.cloneNode(true);
+          cloneSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          cloneSvg.setAttribute("width", totalW);
+          cloneSvg.setAttribute("height", totalH);
+          const xml = new XMLSerializer().serializeToString(cloneSvg);
+          const svgUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
+
+          const arrowImg = new Image();
+          arrowImg.onload = () => {
+            ctx.drawImage(arrowImg, 0, 0, totalW, totalH);
+            resolve(canvas.toDataURL("image/png"));
+          };
+          arrowImg.onerror = () => {
+            // Fallback jika browser memblokir SVG image: tetap kembalikan tabel tanpa gagal
+            resolve(canvas.toDataURL("image/png"));
+          };
+          arrowImg.src = svgUrl;
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
     async function exportToWordDoc() {
       const btn = document.getElementById("exportDocBtn");
       btn.disabled = true;
       btn.textContent = "Menyiapkan Word...";
 
       try {
-        redrawFlowArrows();
-        await new Promise(r => setTimeout(r, 120));
-
-        const flowContainer = document.getElementById("flowContainer");
-        const canvas = await html2canvas(flowContainer, {
-          scale: 2.4,
-          backgroundColor: "#ffffff",
-          useCORS: true
-        });
-        const flowImgDataUrl = canvas.toDataURL("image/png");
-
+        const flowImgDataUrl = await renderFlowchartSnapshotPng(2.5);
         const logoSvgEl = document.getElementById("kemensosLogoSvg");
-        const logoCanvas = await html2canvas(logoSvgEl, {
-          scale: 2,
-          backgroundColor: "#ffffff"
-        });
-        const logoImgDataUrl = logoCanvas.toDataURL("image/png");
+        const logoObj = await svgElementToPngDataUrl(logoSvgEl, 2.5);
 
         const renderWordList = (arr) => {
           if (!arr || arr.length === 0) return "<p style='margin:0;'>-</p>";
           return `<ol style="margin:0 0 0 16px; padding:0; font-size:8.5pt;">${arr.map(x => `<li style="margin-bottom:2px;">${escapeHtml(x)}</li>`).join("")}</ol>`;
         };
 
+        const isPortrait = pageOrientation === "portrait";
         const wordHtml = `
           <html xmlns:o="urn:schemas-microsoft-com:office:office"
                 xmlns:w="urn:schemas-microsoft-com:office:word"
@@ -2002,14 +2236,14 @@
             <![endif]-->
             <style>
               @page Section1 {
-                size: ${pageOrientation === "portrait" ? "21.0cm 29.7cm" : "29.7cm 21.0cm"};
+                size: ${isPortrait ? "21.0cm 29.7cm" : "29.7cm 21.0cm"};
                 mso-page-orientation: ${pageOrientation};
-                margin: ${pageOrientation === "portrait" ? "1.0cm 1.1cm 1.0cm 1.1cm" : "1.2cm 1.4cm 1.2cm 1.4cm"};
+                margin: ${isPortrait ? "1.0cm 1.1cm 1.0cm 1.1cm" : "1.1cm 1.3cm 1.1cm 1.3cm"};
               }
               div.Section1 { page: Section1; }
               body {
                 font-family: Arial, Helvetica, sans-serif;
-                font-size: ${pageOrientation === "portrait" ? "8pt" : "9pt"};
+                font-size: ${isPortrait ? "8pt" : "9pt"};
                 color: #000000;
               }
               table {
@@ -2019,10 +2253,10 @@
               }
               td, th {
                 border: 1pt solid #000000;
-                padding: ${pageOrientation === "portrait" ? "3pt 4.5pt" : "4pt 6pt"};
+                padding: ${isPortrait ? "3pt 4.5pt" : "4pt 6pt"};
                 vertical-align: top;
                 font-family: Arial, Helvetica, sans-serif;
-                font-size: ${pageOrientation === "portrait" ? "7.8pt" : "8.5pt"};
+                font-size: ${isPortrait ? "7.8pt" : "8.5pt"};
               }
               .sec-hdr {
                 font-weight: bold;
@@ -2030,8 +2264,7 @@
                 text-transform: uppercase;
               }
             </style>
-            <style id="dynamicPrintPageStyle">@media print { @page { size: A4 landscape; margin: 10mm 12mm; } }</style>
-</head>
+          </head>
           <body>
             <div class="Section1">
               <table>
@@ -2042,7 +2275,7 @@
                 </colgroup>
                 <tr>
                   <td rowspan="5" style="text-align:center; vertical-align:middle;">
-                    <img src="${logoImgDataUrl}" width="48" height="52" /><br/>
+                    <img src="${logoObj.dataUrl}" width="48" height="52" /><br/>
                     <strong style="font-size:9.5pt;">KEMENTERIAN SOSIAL REPUBLIK INDONESIA</strong><br/>
                     <strong style="font-size:9pt;">${escapeHtml((currentSop.unitKerja || "").toUpperCase())}</strong>
                   </td>
@@ -2118,8 +2351,8 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         const safeName = (currentSop.namaSop || "SOP_Pokja_Mutasi").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        const orientLabel = isPortrait ? "Portrait" : "Landscape";
         a.href = url;
-        const orientLabel = pageOrientation === "portrait" ? "Portrait" : "Landscape";
         a.download = `SOP_${safeName}_${orientLabel}.doc`;
         document.body.appendChild(a);
         a.click();
@@ -2128,8 +2361,8 @@
 
         showToast(`Dokumen Word (.doc) A4 ${orientLabel} berhasil diunduh!`, "ok");
       } catch (err) {
-        console.error(err);
-        showToast("Gagal mengekspor dokumen Word.", "error");
+        console.error("Export Word Error:", err);
+        showToast("Gagal mengekspor dokumen Word: " + (err && err.message ? err.message : "Error render"), "error");
       } finally {
         btn.disabled = false;
         btn.innerHTML = `
