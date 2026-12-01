@@ -176,22 +176,30 @@
       }
       .sop-table, .sop-header-meta {
         width: 100% !important;
-        page-break-inside: auto;
       }
-      .sop-table thead {
-        display: table-header-group;
-      }
-      .sop-table tr, .step-row {
+      .sop-table tr, .sop-header-meta tr {
         break-inside: avoid !important;
         page-break-inside: avoid !important;
       }
-      #flowContainer {
-        position: relative !important;
+      /* Saat print aktif, sembunyikan live DOM overlay yang rawan geser lintas halaman dan tampilkan hasil potongan per halaman yang presisi */
+      #flowContainer.printing-active {
+        display: none !important;
+      }
+      #printSnapshotContainer {
+        display: block !important;
         width: 100% !important;
       }
-      #flowSvgOverlay {
+      .print-page-chunk {
+        page-break-before: always;
+        break-before: page;
+        width: 100%;
+        text-align: center;
+      }
+      .print-page-chunk img {
         width: 100% !important;
-        height: 100% !important;
+        height: auto !important;
+        display: block;
+        border: 1pt solid #000000;
       }
     }
   </style>
@@ -629,6 +637,7 @@
             </table>
             <svg id="flowSvgOverlay"></svg>
           </div>
+          <div id="printSnapshotContainer" style="display:none;"></div>
 
         </div>
       </div>
@@ -1994,124 +2003,78 @@
     }
 
     // =========================================================================
-    // CETAK / SIMPAN PDF PRESISI (SINKRONISASI PANAH SEBELUM PRINT)
+    // GENERATOR POTONGAN HALAMAN FLOWCHART PRESISI (MULTI-PAGE FULL WIDTH)
+    // Memecah tabel alur berdasarkan batas tinggi halaman kertas A4 Landscape / Portrait
+    // dengan header tabel berulang di tiap halaman dan panah 100% presisi!
     // =========================================================================
-    function printSopDocument() {
-      redrawFlowArrows();
-      setTimeout(() => {
-        window.print();
-      }, 150);
-    }
-
-    window.addEventListener("beforeprint", () => {
-      if (!document.getElementById("editorView").classList.contains("hidden")) {
-        redrawFlowArrows();
-      }
-    });
-
-    window.addEventListener("afterprint", () => {
-      if (!document.getElementById("editorView").classList.contains("hidden")) {
-        setTimeout(() => redrawFlowArrows(), 100);
-      }
-    });
-
-    // =========================================================================
-    // EKSPOR MICROSOFT WORD (.DOC) ANTI-GAGAL (PURE CANVAS RASTER + NATIVE WORD TABLE)
-    // =========================================================================
-    function svgElementToPngDataUrl(svgEl, scale = 2.5) {
-      return new Promise((resolve, reject) => {
-        try {
-          const clone = svgEl.cloneNode(true);
-          clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-          const w = parseFloat(clone.getAttribute("width")) || svgEl.getBoundingClientRect().width || 100;
-          const h = parseFloat(clone.getAttribute("height")) || svgEl.getBoundingClientRect().height || 100;
-          clone.setAttribute("width", w);
-          clone.setAttribute("height", h);
-
-          const xml = new XMLSerializer().serializeToString(clone);
-          const svgBase64 = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
-
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.ceil(w * scale);
-            canvas.height = Math.ceil(h * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve({ dataUrl: canvas.toDataURL("image/png"), width: w, height: h });
-          };
-          img.onerror = (err) => reject(err);
-          img.src = svgBase64;
-        } catch (e) {
-          reject(e);
-        }
-      });
-    }
-
-    function wrapTextLinesToWidth(ctx, text, maxW) {
-      const paragraphs = String(text || "").split(/\r?\n/);
-      const lines = [];
-      paragraphs.forEach(para => {
-        const words = para.trim().split(/\s+/).filter(Boolean);
-        if (words.length === 0) return;
-        let currentLine = "";
-        words.forEach(word => {
-          // Jika satu kata saja melebihi lebar kolom, pecah per karakter agar tidak pernah terpotong keluar kolom
-          if (ctx.measureText(word).width > maxW) {
-            if (currentLine) {
-              lines.push(currentLine);
-              currentLine = "";
-            }
-            let chunk = "";
-            for (let c = 0; c < word.length; c++) {
-              const ch = word[c];
-              if (ctx.measureText(chunk + ch).width <= maxW) {
-                chunk += ch;
-              } else {
-                if (chunk) lines.push(chunk);
-                chunk = ch;
-              }
-            }
-            currentLine = chunk;
-            return;
-          }
-
-          const testLine = currentLine ? currentLine + " " + word : word;
-          if (ctx.measureText(testLine).width <= maxW) {
-            currentLine = testLine;
-          } else {
-            if (currentLine) lines.push(currentLine);
-            currentLine = word;
-          }
-        });
-        if (currentLine) lines.push(currentLine);
-      });
-      return lines;
-    }
-
-    function renderFlowchartSnapshotPng(scale = 2.5) {
+    function buildPagedFlowchartSnapshots(scale = 2.5) {
       redrawFlowArrows();
       const table = document.getElementById("sopFlowTable");
+      const thead = document.getElementById("flowTableHead");
+      const tbody = document.getElementById("flowTableBody");
       const overlaySvg = document.getElementById("flowSvgOverlay");
+
       const tRect = table.getBoundingClientRect();
+      const headRect = thead.getBoundingClientRect();
       const totalW = Math.ceil(tRect.width);
       const totalH = Math.ceil(tRect.height);
+      const headH = Math.ceil(headRect.height);
+
+      const rows = Array.from(tbody.querySelectorAll("tr.step-row"));
+      const rowMetrics = rows.map(tr => {
+        const r = tr.getBoundingClientRect();
+        return {
+          top: r.top - tRect.top,
+          bottom: r.bottom - tRect.top,
+          height: r.height
+        };
+      });
+
+      const isPortrait = pageOrientation === "portrait";
+      // Rasio tinggi maksimum per halaman relatif terhadap lebar penuh tabel agar muat 1 halaman kertas A4 tanpa terpotong!
+      // Landscape: area cetak efektif ~27.3cm x 18.2cm => maxAspect ~ 0.65
+      // Portrait: area cetak efektif ~18.8cm x 26.8cm => maxAspect ~ 1.38
+      const maxPageAspect = isPortrait ? 1.36 : 0.64;
+      const maxChunkH = Math.floor(totalW * maxPageAspect);
+
+      // Bagi baris ke dalam halaman-halaman (chunks) utuh per baris (tidak pernah memotong tengah baris)
+      const chunks = [];
+      if (rowMetrics.length === 0) {
+        chunks.push({ startY: headH, endY: totalH });
+      } else {
+        let chunkStartIdx = 0;
+        while (chunkStartIdx < rowMetrics.length) {
+          const sliceTop = rowMetrics[chunkStartIdx].top;
+          let chunkEndIdx = chunkStartIdx;
+          while (chunkEndIdx + 1 < rowMetrics.length) {
+            const candidateBottom = rowMetrics[chunkEndIdx + 1].bottom;
+            const projectedH = headH + (candidateBottom - sliceTop);
+            if (projectedH <= maxChunkH) {
+              chunkEndIdx++;
+            } else {
+              break;
+            }
+          }
+          chunks.push({
+            startY: rowMetrics[chunkStartIdx].top,
+            endY: rowMetrics[chunkEndIdx].bottom
+          });
+          chunkStartIdx = chunkEndIdx + 1;
+        }
+      }
 
       return new Promise((resolve, reject) => {
         try {
-          const canvas = document.createElement("canvas");
-          canvas.width = totalW * scale;
-          canvas.height = totalH * scale;
-          const ctx = canvas.getContext("2d");
+          // 1. Render master canvas seluruh tabel + simbol + panah SVG
+          const masterCanvas = document.createElement("canvas");
+          masterCanvas.width = totalW * scale;
+          masterCanvas.height = totalH * scale;
+          const ctx = masterCanvas.getContext("2d");
           ctx.scale(scale, scale);
 
-          // Background putih bersih
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, totalW, totalH);
 
-          // Gambar sel-sel tabel beserta teks & simbol SVG di dalamnya
           const cells = table.querySelectorAll("th, td");
           cells.forEach(cell => {
             const r = cell.getBoundingClientRect();
@@ -2129,7 +2092,6 @@
             ctx.lineWidth = 1;
             ctx.strokeRect(x, y, w, h);
 
-            // Jika sel memiliki simbol SVG (Mulai/Proses/Keputusan/Selesai)
             const symSvg = cell.querySelector("svg");
             if (symSvg) {
               const sr = symSvg.getBoundingClientRect();
@@ -2182,7 +2144,6 @@
             const isHeader = cell.tagName === "TH";
             const style = window.getComputedStyle(cell);
             const isCenter = style.textAlign === "center" || isHeader;
-            // Baca ukuran font terkomputasi dari CSS (sedikit dikalibrasi agar tidak meluap)
             const computedPx = parseFloat(style.fontSize) || 10.5;
             const fontSize = Math.max(7.5, computedPx * 0.92);
 
@@ -2217,7 +2178,6 @@
             ctx.restore();
           });
 
-          // Tempelkan lapisan panah SVG di atas tabel
           const cloneSvg = overlaySvg.cloneNode(true);
           cloneSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
           cloneSvg.setAttribute("width", totalW);
@@ -2225,13 +2185,53 @@
           const xml = new XMLSerializer().serializeToString(cloneSvg);
           const svgUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
 
+          const finalizeChunks = () => {
+            const pageImages = chunks.map(ch => {
+              const bodySliceH = Math.max(1, ch.endY - ch.startY);
+              const outLogicalH = headH + bodySliceH;
+              const pageCanvas = document.createElement("canvas");
+              pageCanvas.width = Math.ceil(totalW * scale);
+              pageCanvas.height = Math.ceil(outLogicalH * scale);
+              const pCtx = pageCanvas.getContext("2d");
+
+              pCtx.fillStyle = "#ffffff";
+              pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+
+              // 1. Tempelkan Header Tabel di bagian atas setiap halaman
+              pCtx.drawImage(
+                masterCanvas,
+                0, 0, totalW * scale, headH * scale,
+                0, 0, totalW * scale, headH * scale
+              );
+
+              // 2. Tempelkan potongan baris & panah untuk halaman ini tepat di bawah header
+              pCtx.drawImage(
+                masterCanvas,
+                0, ch.startY * scale, totalW * scale, bodySliceH * scale,
+                0, headH * scale, totalW * scale, bodySliceH * scale
+              );
+
+              // 3. Garis batas bawah & atas agar bingkai halaman selalu tertutup rapi
+              pCtx.strokeStyle = "#000000";
+              pCtx.lineWidth = 1.5 * scale;
+              pCtx.strokeRect(0, 0, pageCanvas.width, pageCanvas.height);
+
+              return {
+                dataUrl: pageCanvas.toDataURL("image/png"),
+                width: totalW,
+                height: outLogicalH
+              };
+            });
+            resolve(pageImages);
+          };
+
           const arrowImg = new Image();
           arrowImg.onload = () => {
             ctx.drawImage(arrowImg, 0, 0, totalW, totalH);
-            resolve({ dataUrl: canvas.toDataURL("image/png"), width: totalW, height: totalH });
+            finalizeChunks();
           };
           arrowImg.onerror = () => {
-            resolve({ dataUrl: canvas.toDataURL("image/png"), width: totalW, height: totalH });
+            finalizeChunks();
           };
           arrowImg.src = svgUrl;
         } catch (err) {
@@ -2240,13 +2240,128 @@
       });
     }
 
+    // =========================================================================
+    // CETAK / SIMPAN PDF PRESISI (PORTRAIT & LANDSCAPE)
+    // =========================================================================
+    async function printSopDocument() {
+      try {
+        const pageImages = await buildPagedFlowchartSnapshots(2.5);
+        const snapContainer = document.getElementById("printSnapshotContainer");
+        const flowContainer = document.getElementById("flowContainer");
+
+        snapContainer.innerHTML = pageImages.map((imgObj, idx) => `
+          <div class="print-page-chunk">
+            <img src="${imgObj.dataUrl}" alt="Alur SOP Halaman ${idx + 1}" />
+          </div>
+        `).join("");
+
+        flowContainer.classList.add("printing-active");
+        snapContainer.style.display = "block";
+
+        setTimeout(() => {
+          window.print();
+        }, 180);
+      } catch (err) {
+        console.error("Print prepare error:", err);
+        window.print();
+      }
+    }
+
+    window.addEventListener("afterprint", () => {
+      const snapContainer = document.getElementById("printSnapshotContainer");
+      const flowContainer = document.getElementById("flowContainer");
+      if (flowContainer) flowContainer.classList.remove("printing-active");
+      if (snapContainer) {
+        snapContainer.style.display = "none";
+        snapContainer.innerHTML = "";
+      }
+      if (!document.getElementById("editorView").classList.contains("hidden")) {
+        setTimeout(() => redrawFlowArrows(), 100);
+      }
+    });
+
+    // =========================================================================
+    // EKSPOR MICROSOFT WORD (.DOC) FULL-WIDTH MULTI-PAGE (PORTRAIT & LANDSCAPE)
+    // =========================================================================
+    function svgElementToPngDataUrl(svgEl, scale = 2.5) {
+      return new Promise((resolve, reject) => {
+        try {
+          const clone = svgEl.cloneNode(true);
+          clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          const w = parseFloat(clone.getAttribute("width")) || svgEl.getBoundingClientRect().width || 100;
+          const h = parseFloat(clone.getAttribute("height")) || svgEl.getBoundingClientRect().height || 100;
+          clone.setAttribute("width", w);
+          clone.setAttribute("height", h);
+
+          const xml = new XMLSerializer().serializeToString(clone);
+          const svgBase64 = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
+
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(w * scale);
+            canvas.height = Math.ceil(h * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve({ dataUrl: canvas.toDataURL("image/png"), width: w, height: h });
+          };
+          img.onerror = (err) => reject(err);
+          img.src = svgBase64;
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }
+
+    function wrapTextLinesToWidth(ctx, text, maxW) {
+      const paragraphs = String(text || "").split(/\r?\n/);
+      const lines = [];
+      paragraphs.forEach(para => {
+        const words = para.trim().split(/\s+/).filter(Boolean);
+        if (words.length === 0) return;
+        let currentLine = "";
+        words.forEach(word => {
+          if (ctx.measureText(word).width > maxW) {
+            if (currentLine) {
+              lines.push(currentLine);
+              currentLine = "";
+            }
+            let chunk = "";
+            for (let c = 0; c < word.length; c++) {
+              const ch = word[c];
+              if (ctx.measureText(chunk + ch).width <= maxW) {
+                chunk += ch;
+              } else {
+                if (chunk) lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            currentLine = chunk;
+            return;
+          }
+
+          const testLine = currentLine ? currentLine + " " + word : word;
+          if (ctx.measureText(testLine).width <= maxW) {
+            currentLine = testLine;
+          } else {
+            if (currentLine) lines.push(currentLine);
+            currentLine = word;
+          }
+        });
+        if (currentLine) lines.push(currentLine);
+      });
+      return lines;
+    }
+
     async function exportToWordDoc() {
       const btn = document.getElementById("exportDocBtn");
       btn.disabled = true;
       btn.textContent = "Menyiapkan Word...";
 
       try {
-        const flowSnap = await renderFlowchartSnapshotPng(2.5);
+        const pageImages = await buildPagedFlowchartSnapshots(2.5);
         const logoSvgEl = document.getElementById("kemensosLogoSvg");
         const logoObj = await svgElementToPngDataUrl(logoSvgEl, 2.5);
 
@@ -2256,19 +2371,20 @@
         };
 
         const isPortrait = pageOrientation === "portrait";
-        // Hitung dimensi eksplisit dalam cm agar Word TIDAK memotong bagian bawah atau samping gambar
-        // Area cetak efektif: Portrait = 18.8cm x 26.5cm; Landscape = 27.3cm x 18.4cm
-        const maxPageWcm = isPortrait ? 18.8 : 27.3;
-        const maxPageHcm = isPortrait ? 25.5 : 17.8;
-        const aspect = flowSnap.height / flowSnap.width;
-        let targetWcm = maxPageWcm;
-        let targetHcm = targetWcm * aspect;
+        // Lebar penuh area cetak Word dalam satuan cm (Portrait = 18.8cm, Landscape = 27.3cm)
+        const fullWidthCm = isPortrait ? 18.8 : 27.3;
 
-        // Jika tinggi diagram melebihi 1 halaman penuh Word, skalakan proporsional agar seluruh baris muat utuh tanpa terpotong Word
-        if (targetHcm > maxPageHcm) {
-          targetHcm = maxPageHcm;
-          targetWcm = targetHcm / aspect;
-        }
+        const flowchartPagesHtml = pageImages.map(imgObj => {
+          const aspect = imgObj.height / imgObj.width;
+          const imgWcm = fullWidthCm;
+          const imgHcm = imgWcm * aspect;
+          return `
+            <br clear="all" style="page-break-before: always;" />
+            <div style="text-align: center;">
+              <img src="${imgObj.dataUrl}" width="${Math.round(imgWcm * 37.795)}" height="${Math.round(imgHcm * 37.795)}" style="width: ${imgWcm.toFixed(2)}cm; height: ${imgHcm.toFixed(2)}cm; border: 1pt solid #000000;" />
+            </div>
+          `;
+        }).join("");
 
         const wordHtml = `
           <html xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -2391,11 +2507,7 @@
                 </tr>
               </table>
 
-              <br clear="all" style="page-break-before: always;" />
-
-              <div style="text-align: center;">
-                <img src="${flowSnap.dataUrl}" style="width: ${targetWcm.toFixed(2)}cm; height: ${targetHcm.toFixed(2)}cm; border: 1pt solid #000000;" />
-              </div>
+              ${flowchartPagesHtml}
             </div>
           </body>
           </html>
@@ -2413,7 +2525,7 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-        showToast(`Dokumen Word (.doc) A4 ${orientLabel} berhasil diunduh!`, "ok");
+        showToast(`Dokumen Word (.doc) A4 ${orientLabel} (${pageImages.length} halaman alur) berhasil diunduh!`, "ok");
       } catch (err) {
         console.error("Export Word Error:", err);
         showToast("Gagal mengekspor dokumen Word: " + (err && err.message ? err.message : "Error render"), "error");
