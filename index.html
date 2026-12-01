@@ -54,7 +54,11 @@
     }
 
     .sop-paper.orientation-portrait .flow-header-th {
-      font-size: 7.5pt;
+      font-size: 6.8pt;
+      line-height: 1.15;
+      padding: 3px 1.5px;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .sop-paper.orientation-portrait .step-row td {
@@ -103,8 +107,11 @@
       background-color: #e2e8f0;
       font-weight: bold;
       text-align: center;
-      font-size: 8.5pt;
+      font-size: 8pt;
+      line-height: 1.18;
       vertical-align: middle !important;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .step-row td {
@@ -1692,6 +1699,9 @@
       colGroup.innerHTML = colsHtml;
 
       // Table Header
+      const actorHeaderFont = isPortrait ? "6.6pt" : "7.5pt";
+      const subMutuFont = isPortrait ? "7pt" : "8pt";
+      const ketFont = isPortrait ? "6.6pt" : "7.8pt";
       const thead = document.getElementById("flowTableHead");
       thead.innerHTML = `
         <tr>
@@ -1699,13 +1709,13 @@
           <th rowspan="2" class="flow-header-th">Kegiatan</th>
           <th colspan="${actorCount}" class="flow-header-th">PELAKSANA</th>
           <th colspan="3" class="flow-header-th">MUTU BAKU</th>
-          <th rowspan="2" class="flow-header-th">KETERANGAN</th>
+          <th rowspan="2" class="flow-header-th" style="font-size: ${ketFont}; padding: 3px 2px;">KETERANGAN</th>
         </tr>
         <tr>
-          ${actors.map(a => `<th class="flow-header-th" style="font-size: 7.5pt; padding: 3px 2px;">${escapeHtml(a)}</th>`).join("")}
-          <th class="flow-header-th" style="font-size: 8pt;">Kelengkapan</th>
-          <th class="flow-header-th" style="font-size: 8pt;">Waktu</th>
-          <th class="flow-header-th" style="font-size: 8pt;">Output</th>
+          ${actors.map(a => `<th class="flow-header-th" style="font-size: ${actorHeaderFont}; padding: 3px 2px;">${escapeHtml(a)}</th>`).join("")}
+          <th class="flow-header-th" style="font-size: ${subMutuFont}; padding: 3px 2px;">Kelengkapan</th>
+          <th class="flow-header-th" style="font-size: ${subMutuFont}; padding: 3px 2px;">Waktu</th>
+          <th class="flow-header-th" style="font-size: ${subMutuFont}; padding: 3px 2px;">Output</th>
         </tr>
       `;
 
@@ -2040,8 +2050,48 @@
       });
     }
 
+    function wrapTextLinesToWidth(ctx, text, maxW) {
+      const paragraphs = String(text || "").split(/\r?\n/);
+      const lines = [];
+      paragraphs.forEach(para => {
+        const words = para.trim().split(/\s+/).filter(Boolean);
+        if (words.length === 0) return;
+        let currentLine = "";
+        words.forEach(word => {
+          // Jika satu kata saja melebihi lebar kolom, pecah per karakter agar tidak pernah terpotong keluar kolom
+          if (ctx.measureText(word).width > maxW) {
+            if (currentLine) {
+              lines.push(currentLine);
+              currentLine = "";
+            }
+            let chunk = "";
+            for (let c = 0; c < word.length; c++) {
+              const ch = word[c];
+              if (ctx.measureText(chunk + ch).width <= maxW) {
+                chunk += ch;
+              } else {
+                if (chunk) lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            currentLine = chunk;
+            return;
+          }
+
+          const testLine = currentLine ? currentLine + " " + word : word;
+          if (ctx.measureText(testLine).width <= maxW) {
+            currentLine = testLine;
+          } else {
+            if (currentLine) lines.push(currentLine);
+            currentLine = word;
+          }
+        });
+        if (currentLine) lines.push(currentLine);
+      });
+      return lines;
+    }
+
     function renderFlowchartSnapshotPng(scale = 2.5) {
-      // Gambar ulang seluruh tabel alur + simbol + panah di atas Canvas 2D murni tanpa html2canvas
       redrawFlowArrows();
       const table = document.getElementById("sopFlowTable");
       const overlaySvg = document.getElementById("flowSvgOverlay");
@@ -2070,13 +2120,11 @@
             const w = r.width;
             const h = r.height;
 
-            // Background header
             if (cell.tagName === "TH") {
               ctx.fillStyle = "#e2e8f0";
               ctx.fillRect(x, y, w, h);
             }
 
-            // Border hitam presisi
             ctx.strokeStyle = "#000000";
             ctx.lineWidth = 1;
             ctx.strokeRect(x, y, w, h);
@@ -2099,7 +2147,6 @@
               if (rectEl) {
                 const rxAttr = parseFloat(rectEl.getAttribute("rx") || "0");
                 if (rxAttr > 0) {
-                  // Kapsul (Start / End)
                   const rad = Math.min(sw / 2, sh / 2);
                   ctx.beginPath();
                   ctx.moveTo(sx + rad, sy + 2);
@@ -2113,12 +2160,10 @@
                   ctx.fill();
                   ctx.stroke();
                 } else {
-                  // Kotak Proses
                   ctx.fillRect(sx + 2, sy + 2, sw - 4, sh - 4);
                   ctx.strokeRect(sx + 2, sy + 2, sw - 4, sh - 4);
                 }
               } else if (polyEl) {
-                // Belah Ketupat (Decision)
                 ctx.beginPath();
                 ctx.moveTo(sx + sw / 2, sy + 2);
                 ctx.lineTo(sx + sw - 2, sy + sh / 2);
@@ -2131,51 +2176,45 @@
               return;
             }
 
-            // Render teks di dalam sel dengan word-wrap rapi
             const text = (cell.innerText || "").trim();
             if (!text) return;
 
             const isHeader = cell.tagName === "TH";
             const style = window.getComputedStyle(cell);
             const isCenter = style.textAlign === "center" || isHeader;
-            const fontSize = isHeader ? (pageOrientation === "portrait" ? 9.5 : 10.5) : (pageOrientation === "portrait" ? 9.5 : 10.5);
+            // Baca ukuran font terkomputasi dari CSS (sedikit dikalibrasi agar tidak meluap)
+            const computedPx = parseFloat(style.fontSize) || 10.5;
+            const fontSize = Math.max(7.5, computedPx * 0.92);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x + 1, y + 1, Math.max(1, w - 2), Math.max(1, h - 2));
+            ctx.clip();
 
             ctx.fillStyle = "#000000";
-            ctx.font = `${isHeader || style.fontWeight >= 600 ? "bold" : "normal"} ${fontSize}px Arial, sans-serif`;
+            const isBold = isHeader || Number(style.fontWeight) >= 600 || style.fontWeight === "bold";
+            ctx.font = `${isBold ? "bold" : "normal"} ${fontSize}px Arial, sans-serif`;
             ctx.textBaseline = "top";
 
-            const padX = 5;
-            const maxTextW = Math.max(10, w - padX * 2);
-            const words = text.split(/\s+/);
-            const lines = [];
-            let currentLine = "";
+            const padX = isHeader ? 3 : 4;
+            const maxTextW = Math.max(8, w - padX * 2);
+            const lines = wrapTextLinesToWidth(ctx, text, maxTextW);
 
-            words.forEach(word => {
-              const testLine = currentLine ? currentLine + " " + word : word;
-              if (ctx.measureText(testLine).width <= maxTextW) {
-                currentLine = testLine;
-              } else {
-                if (currentLine) lines.push(currentLine);
-                currentLine = word;
-              }
-            });
-            if (currentLine) lines.push(currentLine);
-
-            const lineHeight = fontSize * 1.28;
+            const lineHeight = fontSize * 1.22;
             const totalTextH = lines.length * lineHeight;
-            let startY = y + Math.max(4, (h - totalTextH) / 2);
+            let startY = y + Math.max(3, (h - totalTextH) / 2);
 
             lines.forEach((ln, lIdx) => {
               const drawY = startY + lIdx * lineHeight;
-              if (drawY + lineHeight <= y + h + 2) {
-                if (isCenter) {
-                  const lw = ctx.measureText(ln).width;
-                  ctx.fillText(ln, x + Math.max(padX, (w - lw) / 2), drawY);
-                } else {
-                  ctx.fillText(ln, x + padX, drawY);
-                }
+              if (isCenter) {
+                const lw = ctx.measureText(ln).width;
+                ctx.fillText(ln, x + Math.max(padX, (w - lw) / 2), drawY);
+              } else {
+                ctx.fillText(ln, x + padX, drawY);
               }
             });
+
+            ctx.restore();
           });
 
           // Tempelkan lapisan panah SVG di atas tabel
@@ -2189,11 +2228,10 @@
           const arrowImg = new Image();
           arrowImg.onload = () => {
             ctx.drawImage(arrowImg, 0, 0, totalW, totalH);
-            resolve(canvas.toDataURL("image/png"));
+            resolve({ dataUrl: canvas.toDataURL("image/png"), width: totalW, height: totalH });
           };
           arrowImg.onerror = () => {
-            // Fallback jika browser memblokir SVG image: tetap kembalikan tabel tanpa gagal
-            resolve(canvas.toDataURL("image/png"));
+            resolve({ dataUrl: canvas.toDataURL("image/png"), width: totalW, height: totalH });
           };
           arrowImg.src = svgUrl;
         } catch (err) {
@@ -2208,16 +2246,30 @@
       btn.textContent = "Menyiapkan Word...";
 
       try {
-        const flowImgDataUrl = await renderFlowchartSnapshotPng(2.5);
+        const flowSnap = await renderFlowchartSnapshotPng(2.5);
         const logoSvgEl = document.getElementById("kemensosLogoSvg");
         const logoObj = await svgElementToPngDataUrl(logoSvgEl, 2.5);
 
         const renderWordList = (arr) => {
           if (!arr || arr.length === 0) return "<p style='margin:0;'>-</p>";
-          return `<ol style="margin:0 0 0 16px; padding:0; font-size:8.5pt;">${arr.map(x => `<li style="margin-bottom:2px;">${escapeHtml(x)}</li>`).join("")}</ol>`;
+          return `<ol style="margin:0 0 0 16px; padding:0; font-size:8pt;">${arr.map(x => `<li style="margin-bottom:2px;">${escapeHtml(x)}</li>`).join("")}</ol>`;
         };
 
         const isPortrait = pageOrientation === "portrait";
+        // Hitung dimensi eksplisit dalam cm agar Word TIDAK memotong bagian bawah atau samping gambar
+        // Area cetak efektif: Portrait = 18.8cm x 26.5cm; Landscape = 27.3cm x 18.4cm
+        const maxPageWcm = isPortrait ? 18.8 : 27.3;
+        const maxPageHcm = isPortrait ? 25.5 : 17.8;
+        const aspect = flowSnap.height / flowSnap.width;
+        let targetWcm = maxPageWcm;
+        let targetHcm = targetWcm * aspect;
+
+        // Jika tinggi diagram melebihi 1 halaman penuh Word, skalakan proporsional agar seluruh baris muat utuh tanpa terpotong Word
+        if (targetHcm > maxPageHcm) {
+          targetHcm = maxPageHcm;
+          targetWcm = targetHcm / aspect;
+        }
+
         const wordHtml = `
           <html xmlns:o="urn:schemas-microsoft-com:office:office"
                 xmlns:w="urn:schemas-microsoft-com:office:word"
@@ -2238,12 +2290,12 @@
               @page Section1 {
                 size: ${isPortrait ? "21.0cm 29.7cm" : "29.7cm 21.0cm"};
                 mso-page-orientation: ${pageOrientation};
-                margin: ${isPortrait ? "1.0cm 1.1cm 1.0cm 1.1cm" : "1.1cm 1.3cm 1.1cm 1.3cm"};
+                margin: ${isPortrait ? "1.0cm 1.1cm 1.0cm 1.1cm" : "1.0cm 1.2cm 1.0cm 1.2cm"};
               }
               div.Section1 { page: Section1; }
               body {
                 font-family: Arial, Helvetica, sans-serif;
-                font-size: ${isPortrait ? "8pt" : "9pt"};
+                font-size: ${isPortrait ? "8pt" : "8.5pt"};
                 color: #000000;
               }
               table {
@@ -2253,10 +2305,10 @@
               }
               td, th {
                 border: 1pt solid #000000;
-                padding: ${isPortrait ? "3pt 4.5pt" : "4pt 6pt"};
+                padding: ${isPortrait ? "3pt 4.5pt" : "3.5pt 5pt"};
                 vertical-align: top;
                 font-family: Arial, Helvetica, sans-serif;
-                font-size: ${isPortrait ? "7.8pt" : "8.5pt"};
+                font-size: ${isPortrait ? "7.8pt" : "8.2pt"};
               }
               .sec-hdr {
                 font-weight: bold;
@@ -2275,9 +2327,9 @@
                 </colgroup>
                 <tr>
                   <td rowspan="5" style="text-align:center; vertical-align:middle;">
-                    <img src="${logoObj.dataUrl}" width="48" height="52" /><br/>
-                    <strong style="font-size:9.5pt;">KEMENTERIAN SOSIAL REPUBLIK INDONESIA</strong><br/>
-                    <strong style="font-size:9pt;">${escapeHtml((currentSop.unitKerja || "").toUpperCase())}</strong>
+                    <img src="${logoObj.dataUrl}" width="46" height="50" /><br/>
+                    <strong style="font-size:9pt;">KEMENTERIAN SOSIAL REPUBLIK INDONESIA</strong><br/>
+                    <strong style="font-size:8.5pt;">${escapeHtml((currentSop.unitKerja || "").toUpperCase())}</strong>
                   </td>
                   <td class="sec-hdr">NOMOR SOP</td>
                   <td><strong>${escapeHtml(currentSop.nomorSop || "")}</strong></td>
@@ -2297,7 +2349,7 @@
                 <tr>
                   <td class="sec-hdr">DISAHKAN OLEH</td>
                   <td style="text-align:center;">
-                    <strong>${escapeHtml(currentSop.jabatanPengesah || "")}</strong><br/><br/><br/>
+                    <strong>${escapeHtml(currentSop.jabatanPengesah || "")}</strong><br/><br/>
                     <strong>${escapeHtml(currentSop.namaPengesah || ".....................................................")}</strong>
                   </td>
                 </tr>
@@ -2339,8 +2391,10 @@
                 </tr>
               </table>
 
-              <div style="margin-top: 4pt; text-align: center;">
-                <img src="${flowImgDataUrl}" style="width: 100%; height: auto; border: 1pt solid #000000;" />
+              <br clear="all" style="page-break-before: always;" />
+
+              <div style="text-align: center;">
+                <img src="${flowSnap.dataUrl}" style="width: ${targetWcm.toFixed(2)}cm; height: ${targetHcm.toFixed(2)}cm; border: 1pt solid #000000;" />
               </div>
             </div>
           </body>
