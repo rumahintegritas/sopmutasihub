@@ -718,7 +718,7 @@
     // =========================================================================
     // KONFIGURASI DEFAULT (Opsional: isi langsung URL Web App GAS Anda di sini)
     // =========================================================================
-    const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxgCboGCRkCRdikegHGKWE-JtwL0BMh0awbU-w5gCa1EnW-2YmeZVVH4l8xuEkhegxMJg/exec";
+    const DEFAULT_GAS_WEBAPP_URL = "";
 
     const SUB_TIM_LIST = [
       "Tim Mutasi",
@@ -1396,9 +1396,12 @@
           actIdx = foundAct >= 0 ? foundAct : 0;
         }
         const sym = st.symbol || st.shape || (sIdx === 0 ? "start" : "process");
-        let retIdx = st.noTargetIndex;
-        if (retIdx === undefined || retIdx === null || retIdx === "") {
-          retIdx = (st.returnTo !== undefined && st.returnTo !== null) ? Math.max(0, Number(st.returnTo) - 1) : (sym === "decision" && sIdx > 0 ? sIdx - 1 : null);
+        let retIdx = null;
+        if (sym === "decision") {
+          retIdx = st.noTargetIndex;
+          if (retIdx === undefined || retIdx === null || retIdx === "") {
+            retIdx = (st.returnTo !== undefined && st.returnTo !== null) ? Math.max(0, Number(st.returnTo) - 1) : (sIdx > 0 ? sIdx - 1 : null);
+          }
         }
         return {
           ...st,
@@ -1528,10 +1531,13 @@
         if (!st.symbol) {
           st.symbol = st.shape || (idx === 0 ? "start" : "process");
         }
-        if (st.noTargetIndex === undefined && st.returnTo !== undefined && st.returnTo !== null) {
+        if (st.symbol !== "decision") {
+          st.noTargetIndex = null;
+          st.returnTo = null;
+        } else if (st.noTargetIndex === undefined && st.returnTo !== undefined && st.returnTo !== null) {
           st.noTargetIndex = Math.max(0, Number(st.returnTo) - 1);
         }
-        const isDecision = st.symbol === "decision" || (st.noTargetIndex !== null && st.noTargetIndex !== undefined && st.noTargetIndex !== "");
+        const isDecision = st.symbol === "decision";
         const targetOpts = currentSop.steps.map((targetSt, tIdx) => {
           if (tIdx === idx) return "";
           return `<option value="${tIdx}" ${Number(st.noTargetIndex) === tIdx ? "selected" : ""}>No. ${tIdx + 1} (${escapeHtml(currentSop.actors[targetSt.actorIndex] || '')})</option>`;
@@ -1621,8 +1627,13 @@
 
     function updateStepSymbol(idx, sym) {
       currentSop.steps[idx].symbol = sym;
-      if (sym === "decision" && (currentSop.steps[idx].noTargetIndex === null || currentSop.steps[idx].noTargetIndex === undefined)) {
-        currentSop.steps[idx].noTargetIndex = idx > 0 ? idx - 1 : 0;
+      if (sym === "decision") {
+        if (currentSop.steps[idx].noTargetIndex === null || currentSop.steps[idx].noTargetIndex === undefined || currentSop.steps[idx].noTargetIndex === "") {
+          currentSop.steps[idx].noTargetIndex = idx > 0 ? idx - 1 : 0;
+        }
+      } else {
+        currentSop.steps[idx].noTargetIndex = null;
+        currentSop.steps[idx].returnTo = null;
       }
       renderStepsEditor();
       renderAllPreview();
@@ -2876,9 +2887,12 @@
           actIdx = foundAct >= 0 ? foundAct : 0;
         }
         const sym = st.symbol || st.shape || (sIdx === 0 ? "start" : "process");
-        let retIdx = st.noTargetIndex;
-        if (retIdx === undefined || retIdx === null || retIdx === "") {
-          retIdx = (st.returnTo !== undefined && st.returnTo !== null) ? Math.max(0, Number(st.returnTo) - 1) : (sym === "decision" && sIdx > 0 ? sIdx - 1 : null);
+        let retIdx = null;
+        if (sym === "decision") {
+          retIdx = st.noTargetIndex;
+          if (retIdx === undefined || retIdx === null || retIdx === "") {
+            retIdx = (st.returnTo !== undefined && st.returnTo !== null) ? Math.max(0, Number(st.returnTo) - 1) : (sIdx > 0 ? sIdx - 1 : null);
+          }
         }
         return {
           ...st,
