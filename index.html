@@ -1484,6 +1484,20 @@
 
     function updateActorName(idx, val) {
       currentSop.actors[idx] = val;
+      const activeEl = document.activeElement;
+      const isTypingActorInput = activeEl && activeEl.closest("#actorsEditorList");
+      if (!isTypingActorInput) {
+        renderStepsEditor();
+      } else {
+        document.querySelectorAll("#stepsEditorList select").forEach(sel => {
+          Array.from(sel.options).forEach(opt => {
+            const optIdx = Number(opt.value);
+            if (optIdx === idx) {
+              opt.textContent = `${optIdx + 1}. ${val}`;
+            }
+          });
+        });
+      }
       renderAllPreview();
     }
 
