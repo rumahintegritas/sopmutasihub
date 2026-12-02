@@ -2838,10 +2838,13 @@
       if (!found) return;
       const newSop = cloneRefSop(found);
       sopList.unshift(newSop);
-      persistLocalCache();
+      saveToLocalCache();
       renderDashboard();
       closeRefLibraryModal();
-      openEditor(newSop.id);
+      currentSop = newSop;
+      populateEditorFields();
+      switchView("editor");
+      switchEditorTab("identitas");
       showToast(`Acuan "${newSop.namaSop}" dimuat ke Editor (Pejabat: Danu Ardhiarso).`, "success");
     }
 
@@ -2855,7 +2858,7 @@
           added++;
         }
       });
-      persistLocalCache();
+      saveToLocalCache();
       renderDashboard();
       closeRefLibraryModal();
       showToast(`${added} draf acuan SOP lama berhasil ditambahkan ke daftar (Pejabat: Danu Ardhiarso).`, "success");
