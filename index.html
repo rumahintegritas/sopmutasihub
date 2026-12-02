@@ -2088,9 +2088,10 @@
         metaTables.forEach(tbl => {
           metaTotalH += tbl.getBoundingClientRect().height;
         });
-        const remainingPage1H = fullPageMaxH - Math.ceil(metaTotalH) - 16;
-        // Minimal cukup untuk header + 1 baris kegiatan; jika sisa ruang halaman 1 terlalu sempit (mis. di Landscape), mulai di halaman berikutnya
-        if (remainingPage1H >= headH + 85) {
+        const remainingPage1H = fullPageMaxH - Math.ceil(metaTotalH) - 8;
+        // Jika pengguna memilih "Alur Menyambung" dan masih ada ruang untuk header tabel + minimal 1 baris kegiatan di halaman 1, sambungkan di halaman 1
+        const minRowSpace = rowMetrics.length > 0 ? Math.min(54, Math.max(40, rowMetrics[0].bottom - rowMetrics[0].top)) : 54;
+        if (remainingPage1H >= headH + minRowSpace) {
           firstChunkMaxH = remainingPage1H;
         }
       }
