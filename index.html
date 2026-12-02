@@ -1387,8 +1387,27 @@
       if (!found) return;
       const full = await fetchSopDetailIfNeeded(found);
       currentSop = JSON.parse(JSON.stringify(full));
-      if (!currentSop.actors) currentSop.actors = ["Pengusul", "Pengelola", "Pimpinan"];
+      if (!currentSop.actors || currentSop.actors.length === 0) currentSop.actors = ["Pengusul", "Pengelola", "Pimpinan"];
       if (!currentSop.steps) currentSop.steps = [];
+      currentSop.steps = currentSop.steps.map((st, sIdx) => {
+        let actIdx = Number(st.actorIndex);
+        if (Number.isNaN(actIdx) || actIdx < 0 || actIdx >= currentSop.actors.length) {
+          const foundAct = st.pelaksana ? currentSop.actors.findIndex(a => a.toLowerCase() === String(st.pelaksana).toLowerCase()) : -1;
+          actIdx = foundAct >= 0 ? foundAct : 0;
+        }
+        const sym = st.symbol || st.shape || (sIdx === 0 ? "start" : "process");
+        let retIdx = st.noTargetIndex;
+        if (retIdx === undefined || retIdx === null || retIdx === "") {
+          retIdx = (st.returnTo !== undefined && st.returnTo !== null) ? Math.max(0, Number(st.returnTo) - 1) : (sym === "decision" && sIdx > 0 ? sIdx - 1 : null);
+        }
+        return {
+          ...st,
+          actorIndex: actIdx,
+          symbol: sym,
+          noTargetIndex: retIdx
+        };
+      });
+      populateEditorFields();
       switchView("editor");
     }
 
@@ -1492,10 +1511,16 @@
       const actorOpts = currentSop.actors.map((a, i) => `<option value="${i}">${i + 1}. ${escapeHtml(a)}</option>`).join("");
 
       container.innerHTML = currentSop.steps.map((st, idx) => {
-        const isDecision = st.symbol === "decision";
+        if (!st.symbol) {
+          st.symbol = st.shape || (idx === 0 ? "start" : "process");
+        }
+        if (st.noTargetIndex === undefined && st.returnTo !== undefined && st.returnTo !== null) {
+          st.noTargetIndex = Math.max(0, Number(st.returnTo) - 1);
+        }
+        const isDecision = st.symbol === "decision" || (st.noTargetIndex !== null && st.noTargetIndex !== undefined && st.noTargetIndex !== "");
         const targetOpts = currentSop.steps.map((targetSt, tIdx) => {
           if (tIdx === idx) return "";
-          return `<option value="${tIdx}" ${st.noTargetIndex === tIdx ? "selected" : ""}>No. ${tIdx + 1} (${escapeHtml(currentSop.actors[targetSt.actorIndex] || '')})</option>`;
+          return `<option value="${tIdx}" ${Number(st.noTargetIndex) === tIdx ? "selected" : ""}>No. ${tIdx + 1} (${escapeHtml(currentSop.actors[targetSt.actorIndex] || '')})</option>`;
         }).join("");
 
         return `
@@ -2829,6 +2854,25 @@
       copy.version = 1;
       copy.updatedBy = (document.getElementById("operatorNameInput")?.value || "Admin") + " (Dari Acuan Lama)";
       copy.updatedAt = new Date().toISOString();
+      if (!copy.actors || copy.actors.length === 0) copy.actors = ["Pengusul", "Pengelola", "Pimpinan"];
+      copy.steps = (copy.steps || []).map((st, sIdx) => {
+        let actIdx = Number(st.actorIndex);
+        if (Number.isNaN(actIdx) || actIdx < 0 || actIdx >= copy.actors.length) {
+          const foundAct = st.pelaksana ? copy.actors.findIndex(a => a.toLowerCase() === String(st.pelaksana).toLowerCase()) : -1;
+          actIdx = foundAct >= 0 ? foundAct : 0;
+        }
+        const sym = st.symbol || st.shape || (sIdx === 0 ? "start" : "process");
+        let retIdx = st.noTargetIndex;
+        if (retIdx === undefined || retIdx === null || retIdx === "") {
+          retIdx = (st.returnTo !== undefined && st.returnTo !== null) ? Math.max(0, Number(st.returnTo) - 1) : (sym === "decision" && sIdx > 0 ? sIdx - 1 : null);
+        }
+        return {
+          ...st,
+          actorIndex: actIdx,
+          symbol: sym,
+          noTargetIndex: retIdx
+        };
+      });
       return copy;
     }
 
