@@ -394,6 +394,10 @@
         </button>
         <div class="flex items-center gap-2">
           <span id="editorVersionBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">v1</span>
+          <button type="button" onclick="duplicateCurrentEditingSop()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition flex items-center gap-1.5" title="Salin draf ini sebagai acuan SOP baru">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Duplikasi
+          </button>
           <button id="saveSopBtn" onclick="saveCurrentSop()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
             Simpan SOP
@@ -1186,6 +1190,9 @@
               <button onclick="openSopInEditor('${escapeAttr(item.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
                 Buka & Edit
               </button>
+              <button onclick="duplicateSopDraft('${escapeAttr(item.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition" title="Jadikan acuan SOP baru tanpa menimpa draf ini">
+                Duplikasi
+              </button>
               <button onclick="confirmDeleteSop('${escapeAttr(item.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 border border-slate-700 transition" title="Hapus SOP">
                 Hapus
               </button>
@@ -1412,6 +1419,88 @@
       });
       populateEditorFields();
       switchView("editor");
+    }
+
+    function prepareDuplicateCopy(sourceObj) {
+      const copy = JSON.parse(JSON.stringify(sourceObj));
+      const origNama = String(copy.namaSop || "").trim();
+      const origNomor = String(copy.nomorSop || "").trim();
+
+      copy.id = "LOCAL-DUP-" + Date.now() + "-" + Math.floor(Math.random() * 100);
+      copy._isDuplicate = true;
+      copy._forceNew = true;
+      copy._sourceNamaSop = origNama;
+      copy._sourceNomorSop = origNomor;
+
+      copy.namaSop = origNama.startsWith("[SALINAN - GANTI JUDUL]")
+        ? origNama
+        : `[SALINAN - GANTI JUDUL] ${origNama}`;
+      copy.nomorSop = origNomor && !origNomor.includes("[BELUM DIISI")
+        ? `[BELUM DIISI - UBAH DARI ${origNomor}]`
+        : "[BELUM DIISI - GANTI NOMOR SOP]";
+      copy.status = "Sedang Draf";
+      copy.version = 1;
+      copy.updatedBy = document.getElementById("operatorNameInput")?.value.trim() || "Operator Pokja";
+      copy.updatedAt = new Date().toISOString();
+
+      if (!copy.actors || copy.actors.length === 0) copy.actors = ["Pengusul", "Pengelola", "Pimpinan"];
+      if (!copy.steps) copy.steps = [];
+      copy.steps = copy.steps.map((st, sIdx) => {
+        let actIdx = Number(st.actorIndex);
+        if (Number.isNaN(actIdx) || actIdx < 0 || actIdx >= copy.actors.length) {
+          const foundAct = st.pelaksana ? copy.actors.findIndex(a => a.toLowerCase() === String(st.pelaksana).toLowerCase()) : -1;
+          actIdx = foundAct >= 0 ? foundAct : 0;
+        }
+        const sym = st.symbol || st.shape || (sIdx === 0 ? "start" : "process");
+        let retIdx = null;
+        if (sym === "decision") {
+          retIdx = st.noTargetIndex;
+          if (retIdx === undefined || retIdx === null || retIdx === "") {
+            retIdx = (st.returnTo !== undefined && st.returnTo !== null) ? Math.max(0, Number(st.returnTo) - 1) : (sIdx > 0 ? sIdx - 1 : null);
+          }
+        }
+        return {
+          ...st,
+          actorIndex: actIdx,
+          symbol: sym,
+          noTargetIndex: retIdx
+        };
+      });
+      return copy;
+    }
+
+    async function duplicateSopDraft(sopId) {
+      const found = sopList.find(x => x.id === sopId);
+      if (!found) return;
+      const full = await fetchSopDetailIfNeeded(found);
+      currentSop = prepareDuplicateCopy(full);
+      populateEditorFields();
+      switchView("editor");
+      switchEditorTab("identitas");
+      setTimeout(() => {
+        const inpNama = document.getElementById("inpNamaSop");
+        if (inpNama) {
+          inpNama.focus();
+          inpNama.select();
+        }
+      }, 120);
+      showToast("Draf disalin sebagai acuan baru. Wajib ubah Nama SOP & Nomor SOP sebelum menyimpan.", "warn");
+    }
+
+    function duplicateCurrentEditingSop() {
+      if (!currentSop) return;
+      syncFormToState();
+      currentSop = prepareDuplicateCopy(currentSop);
+      populateEditorFields();
+      switchEditorTab("identitas");
+      setTimeout(() => {
+        const inpNama = document.getElementById("inpNamaSop");
+        if (inpNama) {
+          inpNama.focus();
+          inpNama.select();
+        }
+      }, 120);
+      showToast("Draf aktif berhasil disalin ke acuan baru (draf asli aman). Silakan ubah Nama & Nomor SOP.", "warn");
     }
 
     function populateEditorFields() {
@@ -2028,6 +2117,35 @@
     // =========================================================================
     async function saveCurrentSop(forceOverwrite = false) {
       syncFormToState();
+
+      if (currentSop._isDuplicate) {
+        const cleanNama = String(currentSop.namaSop || "").trim();
+        const cleanNomor = String(currentSop.nomorSop || "").trim();
+        const isNamaUnchanged =
+          !cleanNama ||
+          cleanNama.includes("[SALINAN") ||
+          cleanNama.toLowerCase() === String(currentSop._sourceNamaSop || "").trim().toLowerCase();
+        const isNomorUnchanged =
+          !cleanNomor ||
+          cleanNomor.includes("[BELUM DIISI") ||
+          (currentSop._sourceNomorSop && cleanNomor.toLowerCase() === String(currentSop._sourceNomorSop).trim().toLowerCase());
+
+        if (isNamaUnchanged) {
+          showToast("Ganti dulu Nama SOP hasil duplikasi (hapus tanda [SALINAN - GANTI JUDUL]) sebelum menyimpan.", "warn");
+          switchEditorTab("identitas");
+          const elNama = document.getElementById("inpNamaSop");
+          if (elNama) { elNama.focus(); elNama.select(); }
+          return;
+        }
+        if (isNomorUnchanged) {
+          showToast("Ganti dulu Nomor SOP hasil duplikasi agar tidak kembar dengan draf sumber sebelum menyimpan.", "warn");
+          switchEditorTab("identitas");
+          const elNomor = document.getElementById("inpNomorSop");
+          if (elNomor) { elNomor.focus(); elNomor.select(); }
+          return;
+        }
+      }
+
       const operator = document.getElementById("operatorNameInput").value.trim() || "Operator Pokja";
       currentSop.updatedBy = operator;
       currentSop.updatedAt = new Date().toISOString();
@@ -2042,6 +2160,8 @@
           currentSop.id = "LOCAL-" + Date.now();
         }
         currentSop.version = (currentSop.version || 0) + 1;
+        currentSop._isDuplicate = false;
+        currentSop._forceNew = false;
         upsertLocalSop(currentSop);
         document.getElementById("editorVersionBadge").textContent = `v${currentSop.version}`;
         btn.disabled = false;
@@ -2064,6 +2184,7 @@
             version: currentSop.version || 0,
             updatedBy: operator,
             forceOverwrite: forceOverwrite,
+            forceNew: Boolean(currentSop._forceNew),
             payload: currentSop
           })
         });
@@ -2087,6 +2208,8 @@
           currentSop.id = data.item.id;
           currentSop.version = data.item.version;
           currentSop.updatedAt = data.item.updatedAt;
+          currentSop._isDuplicate = false;
+          currentSop._forceNew = false;
           if (prevId && prevId !== currentSop.id) {
             sopList = sopList.filter(x => x.id !== prevId);
           }
