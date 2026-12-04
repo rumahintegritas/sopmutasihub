@@ -1197,7 +1197,7 @@
               <div class="text-[10px] text-slate-500">${timeText}</div>
             </td>
             <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
-              <button onclick="openSopInEditor('${escapeAttr(item.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              <button onclick="requestOpenSopEditor('${escapeAttr(item.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
                 Buka & Edit
               </button>
               <button onclick="duplicateSopDraft('${escapeAttr(item.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition" title="Jadikan acuan SOP baru tanpa menimpa draf ini">
@@ -2878,33 +2878,34 @@
 
         const renderListHtml = (arr) => {
           if (!arr || !arr.length) return "<p style='margin:0;'>-</p>";
-          return `<ol style="margin:0 0 0 14pt; padding:0; font-size:7.8pt;">${arr.map(x => `<li style="margin-bottom:1.5pt;">${escapeHtml(x)}</li>`).join("")}</ol>`;
+          return `<ol style="margin:0 0 0 14pt; padding:0; font-size:7.6pt;">${arr.map(x => `<li style="margin-bottom:1.5pt;">${escapeHtml(x)}</li>`).join("")}</ol>`;
         };
 
+        // Simbol & panah VML dibuat sebagai objek terpisah (mso-wrap-style:none) agar bisa ditarik/diarahkan ulang di Word tanpa menggeser lebar kolom tabel
         const renderSymbolVml = (sym, stepNo) => {
           const cleanSym = sym || "process";
           if (cleanSym === "start" || cleanSym === "end") {
             return `
-              <v:roundrect arcsize="50%" style="width:34pt;height:16pt;mso-wrap-style:square;" fillcolor="#ffffff" strokecolor="#000000" strokeweight="1pt">
-                <v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false;text-align:center;vertical-align:middle;">
-                  <p style="margin:0;font-size:6.5pt;font-weight:bold;line-height:1.1;">${stepNo}</p>
+              <v:roundrect arcsize="50%" style="width:32pt;height:15pt;mso-wrap-style:none;mso-position-horizontal:center;mso-position-vertical:top;" fillcolor="#ffffff" strokecolor="#000000" strokeweight="1pt">
+                <v:textbox inset="1pt,0,1pt,0" style="mso-fit-shape-to-text:false;text-align:center;vertical-align:middle;">
+                  <p style="margin:0;font-size:6.5pt;font-weight:bold;line-height:1;">${stepNo}</p>
                 </v:textbox>
               </v:roundrect>
             `;
           }
           if (cleanSym === "decision") {
             return `
-              <v:shape type="#_x0000_t16" style="width:28pt;height:22pt;mso-wrap-style:square;" fillcolor="#ffffff" strokecolor="#000000" strokeweight="1pt">
-                <v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false;text-align:center;vertical-align:middle;">
+              <v:shape type="#_x0000_t16" style="width:30pt;height:22pt;mso-wrap-style:none;mso-position-horizontal:center;mso-position-vertical:top;" fillcolor="#ffffff" strokecolor="#000000" strokeweight="1pt">
+                <v:textbox inset="1pt,1pt,1pt,1pt" style="mso-fit-shape-to-text:false;text-align:center;vertical-align:middle;">
                   <p style="margin:0;font-size:6pt;font-weight:bold;line-height:1;">Y/T</p>
                 </v:textbox>
               </v:shape>
             `;
           }
           return `
-            <v:rect style="width:34pt;height:18pt;mso-wrap-style:square;" fillcolor="#ffffff" strokecolor="#000000" strokeweight="1pt">
-              <v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false;text-align:center;vertical-align:middle;">
-                <p style="margin:0;font-size:6.5pt;font-weight:bold;line-height:1.1;">${stepNo}</p>
+            <v:rect style="width:32pt;height:17pt;mso-wrap-style:none;mso-position-horizontal:center;mso-position-vertical:top;" fillcolor="#ffffff" strokecolor="#000000" strokeweight="1pt">
+              <v:textbox inset="1pt,0,1pt,0" style="mso-fit-shape-to-text:false;text-align:center;vertical-align:middle;">
+                <p style="margin:0;font-size:6.5pt;font-weight:bold;line-height:1;">${stepNo}</p>
               </v:textbox>
             </v:rect>
           `;
@@ -2926,24 +2927,24 @@
 
           const actorCellsHtml = actors.map((_, aIdx) => {
             if (aIdx !== actIdx) {
-              return `<td style="text-align:center;vertical-align:middle;">&nbsp;</td>`;
+              return `<td style="text-align:center;vertical-align:middle;mso-cell-width:auto;">&nbsp;</td>`;
             }
             const downArrowVml = hasNext
-              ? `<div style="text-align:center;line-height:1;margin-top:1pt;">
-                   <v:line from="17pt,0" to="17pt,10pt" style="width:34pt;height:10pt;" strokecolor="#000000" strokeweight="1pt">
+              ? `<div style="text-align:center;line-height:1;margin-top:2pt;">
+                   <v:line from="16pt,0" to="16pt,12pt" style="width:32pt;height:12pt;mso-wrap-style:none;" strokecolor="#000000" strokeweight="1pt">
                      <v:stroke endarrow="block" endarrowlength="short" endarrowwidth="narrow"/>
                    </v:line>${isDecision ? `<span style="font-size:6pt;font-weight:bold;color:#000000;">Ya</span>` : ""}
                  </div>`
               : "";
             const returnHintHtml = hasValidReturn
               ? `<div style="margin-top:2pt;font-size:6pt;font-weight:bold;color:${fbColorHex};text-align:center;">
-                   <v:line from="0,4pt" to="26pt,4pt" style="width:26pt;height:8pt;" strokecolor="${fbColorHex}" strokeweight="1pt" dashstyle="dash">
+                   <v:line from="0,4pt" to="28pt,4pt" style="width:28pt;height:8pt;mso-wrap-style:none;" strokecolor="${fbColorHex}" strokeweight="1pt" dashstyle="dash">
                      <v:stroke endarrow="block" endarrowlength="short" endarrowwidth="narrow"/>
                    </v:line><br/>Tidak &rarr; No. ${retIdx + 1}
                  </div>`
               : "";
             return `
-              <td style="text-align:center;vertical-align:middle;padding:2.5pt 2pt;">
+              <td style="text-align:center;vertical-align:middle;padding:3pt 2pt;">
                 <div style="text-align:center;">${renderSymbolVml(sym, stepNo)}</div>
                 ${downArrowVml}
                 ${returnHintHtml}
@@ -2952,7 +2953,7 @@
           }).join("");
 
           return `
-            <tr>
+            <tr style="mso-height-rule:auto;">
               <td style="text-align:center;font-weight:bold;">${stepNo}</td>
               <td>${escapeHtml(st.kegiatan || "")}</td>
               ${actorCellsHtml}
@@ -2964,8 +2965,18 @@
           `;
         }).join("");
 
-        const actorHeaderCells = actors.map(a => `<th style="text-align:center;font-size:6.8pt;padding:2.5pt 2pt;">${escapeHtml(a)}</th>`).join("");
-        const actorCols = actors.map(() => `<col style="width:${(28 / actors.length).toFixed(2)}%;" />`).join("");
+        // Proporsi lebar kolom dibuat seimbang agar KETERANGAN tidak terpotong & kolom tidak mudah geser saat panah ditarik
+        const actorTotalPct = actors.length <= 3 ? 24 : (actors.length <= 5 ? 30 : 34);
+        const eachActorPct = (actorTotalPct / actors.length).toFixed(2);
+        const actorHeaderCells = actors.map(a => `<th style="text-align:center;font-size:6.5pt;padding:2.5pt 1.5pt;word-wrap:break-word;">${escapeHtml(a)}</th>`).join("");
+        const actorCols = actors.map(() => `<col style="width:${eachActorPct}%;" />`).join("");
+        const remPct = 100 - actorTotalPct;
+        const noPct = (remPct * 0.055).toFixed(2);
+        const kegPct = (remPct * 0.295).toFixed(2);
+        const kelPct = (remPct * 0.165).toFixed(2);
+        const wakPct = (remPct * 0.095).toFixed(2);
+        const outPct = (remPct * 0.175).toFixed(2);
+        const ketPct = (100 - actorTotalPct - Number(noPct) - Number(kegPct) - Number(kelPct) - Number(wakPct) - Number(outPct)).toFixed(2);
 
         const wordVmlHtml = `
           <html xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -2992,28 +3003,31 @@
               @page Section1 {
                 size: ${isPortrait ? "21.0cm 29.7cm" : "29.7cm 21.0cm"};
                 mso-page-orientation: ${pageOrientation};
-                margin: 1.0cm 1.1cm 1.0cm 1.1cm;
+                margin: 1.0cm 1.0cm 1.0cm 1.0cm;
               }
               div.Section1 { page: Section1; }
               body {
                 font-family: Arial, Helvetica, sans-serif;
-                font-size: ${isPortrait ? "7.6pt" : "8pt"};
+                font-size: ${isPortrait ? "7.4pt" : "8pt"};
                 color: #000000;
               }
               table {
                 width: 100%;
                 border-collapse: collapse;
                 table-layout: fixed;
+                mso-table-layout: fixed;
                 border: 1pt solid #000000;
                 mso-border-alt: solid #000000 1pt;
               }
               td, th {
                 border: 1pt solid #000000;
                 mso-border-alt: solid #000000 1pt;
-                padding: 3pt 4pt;
+                padding: 3pt 3.5pt;
                 vertical-align: top;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
                 font-family: Arial, Helvetica, sans-serif;
-                font-size: ${isPortrait ? "7.4pt" : "7.8pt"};
+                font-size: ${isPortrait ? "7.2pt" : "7.8pt"};
               }
               .sec-hdr {
                 font-weight: bold;
@@ -3098,13 +3112,13 @@
 
               <table cellspacing="0" cellpadding="0" style="border-top:none;mso-border-top-alt:none;">
                 <colgroup>
-                  <col style="width:4%;" />
-                  <col style="width:22%;" />
+                  <col style="width:${noPct}%;" />
+                  <col style="width:${kegPct}%;" />
                   ${actorCols}
-                  <col style="width:11%;" />
-                  <col style="width:7%;" />
-                  <col style="width:12%;" />
-                  <col style="width:16%;" />
+                  <col style="width:${kelPct}%;" />
+                  <col style="width:${wakPct}%;" />
+                  <col style="width:${outPct}%;" />
+                  <col style="width:${ketPct}%;" />
                 </colgroup>
                 <thead>
                   <tr>
@@ -3153,6 +3167,35 @@
           `;
         }
       }
+    }
+
+    let pendingEditSopId = null;
+
+    function requestOpenSopEditor(sopId) {
+      const found = sopList.find(x => x.id === sopId);
+      if (!found) return;
+      pendingEditSopId = sopId;
+      const detailsEl = document.getElementById("confirmEditSopDetails");
+      if (detailsEl) {
+        detailsEl.innerHTML = `
+          <div><strong class="text-white">Nama SOP:</strong> ${escapeHtml(found.namaSop || "-")}</div>
+          <div><strong class="text-white">Nomor SOP:</strong> <span class="font-mono text-slate-300">${escapeHtml(found.nomorSop || "-")}</span></div>
+          <div><strong class="text-white">Sub-Tim:</strong> ${escapeHtml(found.subTim || "-")} &bull; <strong class="text-white">Status:</strong> ${escapeHtml(found.status || "Draf")} (v${Number(found.version || 1)})</div>
+        `;
+      }
+      document.getElementById("confirmEditModal").classList.remove("hidden");
+    }
+
+    function cancelOpenSopEditor() {
+      pendingEditSopId = null;
+      document.getElementById("confirmEditModal").classList.add("hidden");
+    }
+
+    async function proceedOpenSopEditor() {
+      const targetId = pendingEditSopId;
+      cancelOpenSopEditor();
+      if (!targetId) return;
+      await openSopInEditor(targetId);
     }
 
     // =========================================================================
@@ -3781,6 +3824,28 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI SEBELUM BUKA & EDIT SOP -->
+  <div id="confirmEditModal" class="no-print hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-2.5 text-emerald-400">
+        <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        <h3 class="text-sm font-bold text-white">Konfirmasi Buka & Edit SOP</h3>
+      </div>
+      <div class="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+        <p>Yakin ingin mengedit dokumen SOP ini?</p>
+        <div id="confirmEditSopDetails" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200 space-y-1"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="cancelOpenSopEditor()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+          Tidak
+        </button>
+        <button type="button" onclick="proceedOpenSopEditor()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition">
+          Ya, Lanjutkan
+        </button>
       </div>
     </div>
   </div>
