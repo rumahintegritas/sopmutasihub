@@ -256,6 +256,12 @@
         <span>Acuan SOP Lama (24)</span>
       </button>
 
+      <!-- Tombol Sampah & Backup Data (Hanya tampil saat Mode Admin aktif) -->
+      <button id="adminTrashBackupBtn" onclick="openTrashBackupModal()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-200 border border-rose-500/40 transition flex items-center gap-1.5" title="Lihat isi SOP terhapus sebelum dipulihkan (wajib password) & unduh Backup JSON">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        <span>Sampah & Backup</span>
+      </button>
+
       <!-- Tombol Pengaturan API GAS -->
       <button onclick="openConfigModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Atur URL Web App Google Apps Script">
         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -576,6 +582,10 @@
           <button id="exportDocBtn" onclick="exportToWordDoc()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow transition flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Download Word (.doc)
+          </button>
+          <button id="exportEditableDocBtn" onclick="exportToEditableWordVmlDoc()" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow transition flex items-center gap-1.5" title="Khusus Mode Admin: Teks tabel dapat diedit & simbol/panah VML dapat digeser manual di Word">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Word Editable + Panah (.doc)
           </button>
         </div>
       </div>
@@ -1238,22 +1248,26 @@
 
     async function confirmDeleteSop(sopId) {
       if (!confirm("Yakin ingin menghapus dokumen SOP ini?")) return;
+      const removedItem = sopList.find(x => x.id === sopId);
       sopList = sopList.filter(x => x.id !== sopId);
       saveToLocalCache();
       renderDashboard();
+
+      const operatorName = document.getElementById("operatorNameInput")?.value.trim() || "Operator Pokja";
+      saveLocalTrashItem(removedItem, operatorName);
 
       if (gasUrl && !sopId.startsWith("LOCAL-")) {
         try {
           await fetch(gasUrl, {
             method: "POST",
-            body: JSON.stringify({ action: "delete", id: sopId })
+            body: JSON.stringify({ action: "delete", id: sopId, deletedBy: operatorName })
           });
-          showToast("SOP berhasil dihapus dari server.", "ok");
+          showToast("SOP dipindahkan ke Sampah server (dapat dipulihkan oleh Admin).", "ok");
         } catch (e) {
-          showToast("Dihapus lokal, gagal hapus di server.", "warn");
+          showToast("Dipindahkan ke Sampah lokal; gagal sinkron hapus ke server.", "warn");
         }
       } else {
-        showToast("SOP dihapus.", "ok");
+        showToast("SOP dipindahkan ke Sampah lokal (dapat dipulihkan oleh Admin).", "ok");
       }
     }
 
@@ -2842,6 +2856,305 @@
       }
     }
 
+    async function exportToEditableWordVmlDoc() {
+      if (!isAdminMode) {
+        showToast("Fitur Word Editable + Panah VML khusus untuk Mode Admin.", "warn");
+        return;
+      }
+      const btn = document.getElementById("exportEditableDocBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Menyiapkan Word VML...";
+      }
+
+      try {
+        syncFormToState();
+        const logoImgEl = document.getElementById("kemensosLogoImg");
+        const logoSrc = logoImgEl && logoImgEl.src ? logoImgEl.src : "";
+        const isPortrait = pageOrientation === "portrait";
+        const actors = currentSop.actors && currentSop.actors.length ? currentSop.actors : ["Pelaksana 1"];
+        const steps = currentSop.steps && currentSop.steps.length ? currentSop.steps : [];
+        const fbColorHex = feedbackArrowColor === "black" ? "#000000" : "#b91c1c";
+
+        const renderListHtml = (arr) => {
+          if (!arr || !arr.length) return "<p style='margin:0;'>-</p>";
+          return `<ol style="margin:0 0 0 14pt; padding:0; font-size:7.8pt;">${arr.map(x => `<li style="margin-bottom:1.5pt;">${escapeHtml(x)}</li>`).join("")}</ol>`;
+        };
+
+        const renderSymbolVml = (sym, stepNo) => {
+          const cleanSym = sym || "process";
+          if (cleanSym === "start" || cleanSym === "end") {
+            return `
+              <v:roundrect arcsize="50%" style="width:34pt;height:16pt;mso-wrap-style:square;" fillcolor="#ffffff" strokecolor="#000000" strokeweight="1pt">
+                <v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false;text-align:center;vertical-align:middle;">
+                  <p style="margin:0;font-size:6.5pt;font-weight:bold;line-height:1.1;">${stepNo}</p>
+                </v:textbox>
+              </v:roundrect>
+            `;
+          }
+          if (cleanSym === "decision") {
+            return `
+              <v:shape type="#_x0000_t16" style="width:28pt;height:22pt;mso-wrap-style:square;" fillcolor="#ffffff" strokecolor="#000000" strokeweight="1pt">
+                <v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false;text-align:center;vertical-align:middle;">
+                  <p style="margin:0;font-size:6pt;font-weight:bold;line-height:1;">Y/T</p>
+                </v:textbox>
+              </v:shape>
+            `;
+          }
+          return `
+            <v:rect style="width:34pt;height:18pt;mso-wrap-style:square;" fillcolor="#ffffff" strokecolor="#000000" strokeweight="1pt">
+              <v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false;text-align:center;vertical-align:middle;">
+                <p style="margin:0;font-size:6.5pt;font-weight:bold;line-height:1.1;">${stepNo}</p>
+              </v:textbox>
+            </v:rect>
+          `;
+        };
+
+        const stepRowsHtml = steps.map((st, idx) => {
+          const stepNo = idx + 1;
+          const sym = st.symbol || st.shape || (idx === 0 ? "start" : "process");
+          let actIdx = Number(st.actorIndex);
+          if (Number.isNaN(actIdx) || actIdx < 0 || actIdx >= actors.length) actIdx = 0;
+
+          const hasNext = idx < steps.length - 1;
+          const isDecision = sym === "decision";
+          let retIdx = null;
+          if (isDecision && st.noTargetIndex !== null && st.noTargetIndex !== undefined && st.noTargetIndex !== "") {
+            retIdx = Number(st.noTargetIndex);
+          }
+          const hasValidReturn = isDecision && typeof retIdx === "number" && !Number.isNaN(retIdx) && retIdx >= 0 && retIdx < steps.length && retIdx !== idx;
+
+          const actorCellsHtml = actors.map((_, aIdx) => {
+            if (aIdx !== actIdx) {
+              return `<td style="text-align:center;vertical-align:middle;">&nbsp;</td>`;
+            }
+            const downArrowVml = hasNext
+              ? `<div style="text-align:center;line-height:1;margin-top:1pt;">
+                   <v:line from="17pt,0" to="17pt,10pt" style="width:34pt;height:10pt;" strokecolor="#000000" strokeweight="1pt">
+                     <v:stroke endarrow="block" endarrowlength="short" endarrowwidth="narrow"/>
+                   </v:line>${isDecision ? `<span style="font-size:6pt;font-weight:bold;color:#000000;">Ya</span>` : ""}
+                 </div>`
+              : "";
+            const returnHintHtml = hasValidReturn
+              ? `<div style="margin-top:2pt;font-size:6pt;font-weight:bold;color:${fbColorHex};text-align:center;">
+                   <v:line from="0,4pt" to="26pt,4pt" style="width:26pt;height:8pt;" strokecolor="${fbColorHex}" strokeweight="1pt" dashstyle="dash">
+                     <v:stroke endarrow="block" endarrowlength="short" endarrowwidth="narrow"/>
+                   </v:line><br/>Tidak &rarr; No. ${retIdx + 1}
+                 </div>`
+              : "";
+            return `
+              <td style="text-align:center;vertical-align:middle;padding:2.5pt 2pt;">
+                <div style="text-align:center;">${renderSymbolVml(sym, stepNo)}</div>
+                ${downArrowVml}
+                ${returnHintHtml}
+              </td>
+            `;
+          }).join("");
+
+          return `
+            <tr>
+              <td style="text-align:center;font-weight:bold;">${stepNo}</td>
+              <td>${escapeHtml(st.kegiatan || "")}</td>
+              ${actorCellsHtml}
+              <td>${escapeHtml(st.kelengkapan || "")}</td>
+              <td style="text-align:center;">${escapeHtml(st.waktu || "")}</td>
+              <td>${escapeHtml(st.output || "")}</td>
+              <td>${escapeHtml(st.keterangan || "")}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const actorHeaderCells = actors.map(a => `<th style="text-align:center;font-size:6.8pt;padding:2.5pt 2pt;">${escapeHtml(a)}</th>`).join("");
+        const actorCols = actors.map(() => `<col style="width:${(28 / actors.length).toFixed(2)}%;" />`).join("");
+
+        const wordVmlHtml = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                xmlns:w="urn:schemas-microsoft-com:office:word"
+                xmlns:v="urn:schemas-microsoft-com:vml"
+                xmlns="http://www.w3.org/TR/REC-html40">
+          <head>
+            <meta charset="utf-8" />
+            <title>${escapeHtml(currentSop.namaSop || "SOP")} (Editable VML)</title>
+            <!--[if gte mso 9]>
+            <xml>
+              <w:WordDocument>
+                <w:View>Print</w:View>
+                <w:Zoom>100</w:Zoom>
+                <w:DoNotOptimizeForBrowser/>
+              </w:WordDocument>
+              <o:OfficeDocumentSettings>
+                <o:AllowPNG/>
+                <o:PixelsPerInch>96</o:PixelsPerInch>
+              </o:OfficeDocumentSettings>
+            </xml>
+            <![endif]-->
+            <style>
+              @page Section1 {
+                size: ${isPortrait ? "21.0cm 29.7cm" : "29.7cm 21.0cm"};
+                mso-page-orientation: ${pageOrientation};
+                margin: 1.0cm 1.1cm 1.0cm 1.1cm;
+              }
+              div.Section1 { page: Section1; }
+              body {
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: ${isPortrait ? "7.6pt" : "8pt"};
+                color: #000000;
+              }
+              table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+                border: 1pt solid #000000;
+                mso-border-alt: solid #000000 1pt;
+              }
+              td, th {
+                border: 1pt solid #000000;
+                mso-border-alt: solid #000000 1pt;
+                padding: 3pt 4pt;
+                vertical-align: top;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: ${isPortrait ? "7.4pt" : "7.8pt"};
+              }
+              .sec-hdr {
+                font-weight: bold;
+                background-color: #f1f5f9;
+                text-transform: uppercase;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="Section1">
+              <table cellspacing="0" cellpadding="0">
+                <colgroup>
+                  <col style="width:50%;" />
+                  <col style="width:18%;" />
+                  <col style="width:32%;" />
+                </colgroup>
+                <tr>
+                  <td rowspan="5" style="text-align:center;vertical-align:middle;">
+                    ${logoSrc ? `<img src="${logoSrc}" width="44" height="48" /><br/>` : ""}
+                    <strong style="font-size:8.5pt;">KEMENTERIAN SOSIAL REPUBLIK INDONESIA</strong><br/>
+                    <strong style="font-size:8pt;">${escapeHtml((currentSop.unitKerja || "").toUpperCase())}</strong>
+                  </td>
+                  <td class="sec-hdr">NOMOR SOP</td>
+                  <td><strong>${escapeHtml(currentSop.nomorSop || "")}</strong></td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">TGL. PEMBUATAN</td>
+                  <td>${escapeHtml(currentSop.tglBuat || "")}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">TGL. REVISI</td>
+                  <td>${escapeHtml(currentSop.tglRevisi || "")}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">TGL. EFEKTIF</td>
+                  <td>${escapeHtml(currentSop.tglEfektif || "")}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">DISAHKAN OLEH</td>
+                  <td style="text-align:center;">
+                    <strong>${escapeHtml(currentSop.jabatanPengesah || "")}</strong><br/><br/>
+                    <strong>${escapeHtml(currentSop.namaPengesah || ".....................................................")}</strong>
+                  </td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td class="sec-hdr">NAMA SOP</td>
+                  <td><strong>${escapeHtml(currentSop.namaSop || "")}</strong></td>
+                </tr>
+              </table>
+
+              <table cellspacing="0" cellpadding="0" style="border-top:none;mso-border-top-alt:none;">
+                <colgroup>
+                  <col style="width:50%;" />
+                  <col style="width:50%;" />
+                </colgroup>
+                <tr>
+                  <td class="sec-hdr">DASAR HUKUM</td>
+                  <td class="sec-hdr">KUALIFIKASI PELAKSANA</td>
+                </tr>
+                <tr>
+                  <td>${renderListHtml(currentSop.dasarHukum)}</td>
+                  <td>${renderListHtml(currentSop.kualifikasi)}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">KETERKAITAN</td>
+                  <td class="sec-hdr">PERALATAN / PERLENGKAPAN</td>
+                </tr>
+                <tr>
+                  <td>${renderListHtml(currentSop.keterkaitan)}</td>
+                  <td>${renderListHtml(currentSop.peralatan)}</td>
+                </tr>
+                <tr>
+                  <td class="sec-hdr">PERINGATAN</td>
+                  <td class="sec-hdr">PENCATATAN DAN PENDATAAN</td>
+                </tr>
+                <tr>
+                  <td>${renderListHtml(currentSop.peringatan)}</td>
+                  <td>${renderListHtml(currentSop.pencatatan)}</td>
+                </tr>
+              </table>
+
+              <table cellspacing="0" cellpadding="0" style="border-top:none;mso-border-top-alt:none;">
+                <colgroup>
+                  <col style="width:4%;" />
+                  <col style="width:22%;" />
+                  ${actorCols}
+                  <col style="width:11%;" />
+                  <col style="width:7%;" />
+                  <col style="width:12%;" />
+                  <col style="width:16%;" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th rowspan="2" class="sec-hdr" style="text-align:center;">No</th>
+                    <th rowspan="2" class="sec-hdr" style="text-align:center;">Kegiatan</th>
+                    <th colspan="${actors.length}" class="sec-hdr" style="text-align:center;">Pelaksana</th>
+                    <th colspan="3" class="sec-hdr" style="text-align:center;">Mutu Baku</th>
+                    <th rowspan="2" class="sec-hdr" style="text-align:center;">Keterangan</th>
+                  </tr>
+                  <tr>
+                    ${actorHeaderCells}
+                    <th class="sec-hdr" style="text-align:center;">Kelengkapan</th>
+                    <th class="sec-hdr" style="text-align:center;">Waktu</th>
+                    <th class="sec-hdr" style="text-align:center;">Output</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${stepRowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </body>
+          </html>
+        `;
+
+        const safeName = (currentSop.namaSop || "SOP_Pokja_Mutasi").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        const blob = new Blob(["\ufeff", wordVmlHtml], { type: "application/msword" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `SOP_${safeName}_Editable_VML.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Word Editable + Panah VML (.doc) berhasil diunduh (Khusus Mode Admin).", "ok");
+      } catch (err) {
+        console.error("Export Word VML Error:", err);
+        showToast("Gagal menyiapkan Word Editable VML.", "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Word Editable + Panah (.doc)
+          `;
+        }
+      }
+    }
+
     // =========================================================================
     // MODAL KONEKSI GAS & UTILITAS
     // =========================================================================
@@ -2991,11 +3304,19 @@
         dot.className = "w-2 h-2 rounded-full bg-amber-400";
         lbl.textContent = "Mode Admin Aktif";
         if (bankBtn) bankBtn.classList.remove("hidden");
+      const trashBtn = document.getElementById("adminTrashBackupBtn");
+      if (trashBtn) trashBtn.classList.remove("hidden");
+      const editDocBtn = document.getElementById("exportEditableDocBtn");
+      if (editDocBtn) editDocBtn.classList.remove("hidden");
       } else {
         btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5";
         dot.className = "w-2 h-2 rounded-full bg-slate-500";
         lbl.textContent = "Mode Operator";
         if (bankBtn) bankBtn.classList.add("hidden");
+      const trashBtn = document.getElementById("adminTrashBackupBtn");
+      if (trashBtn) trashBtn.classList.add("hidden");
+      const editDocBtn = document.getElementById("exportEditableDocBtn");
+      if (editDocBtn) editDocBtn.classList.add("hidden");
       }
     }
 
@@ -3122,6 +3443,346 @@
     document.addEventListener("DOMContentLoaded", () => {
       applyAdminModeUI();
     });
-  </script>
+  
+    const LOCAL_TRASH_KEY = "POKJA_MUTASI_LOCAL_TRASH_V1";
+    const DEFAULT_CLIENT_RESTORE_PWD = "MUTASI2026";
+    let currentTrashItems = [];
+
+    function getLocalTrashList() {
+      try {
+        const raw = localStorage.getItem(LOCAL_TRASH_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalTrashItem(item, deletedBy) {
+      if (!item) return;
+      const list = getLocalTrashList();
+      const trashId = "LOCAL-TRASH-" + Date.now() + "-" + Math.floor(Math.random() * 100);
+      list.unshift({
+        trashId: trashId,
+        originalId: item.id || "",
+        subTim: item.subTim || "",
+        nomorSop: item.nomorSop || "",
+        namaSop: item.namaSop || "SOP Terhapus",
+        unitKerja: item.unitKerja || "BIRO ORGANISASI DAN SUMBER DAYA MANUSIA",
+        status: item.status || "Draf",
+        version: item.version || 1,
+        deletedBy: deletedBy || "Operator Pokja",
+        deletedAt: new Date().toISOString(),
+        jumlahLangkah: Array.isArray(item.steps) ? item.steps.length : (item.jumlahLangkah || 0),
+        payload: JSON.parse(JSON.stringify(item))
+      });
+      localStorage.setItem(LOCAL_TRASH_KEY, JSON.stringify(list.slice(0, 100)));
+    }
+
+    function removeLocalTrashItem(trashId) {
+      const list = getLocalTrashList().filter(x => x.trashId !== trashId);
+      localStorage.setItem(LOCAL_TRASH_KEY, JSON.stringify(list));
+    }
+
+    function openTrashBackupModal() {
+      if (!isAdminMode) {
+        showToast("Aktifkan Mode Admin terlebih dahulu.", "warn");
+        return;
+      }
+      document.getElementById("trashBackupModal").classList.remove("hidden");
+      document.getElementById("trashPreviewCard").classList.add("hidden");
+      loadTrashItemsList();
+    }
+
+    function closeTrashBackupModal() {
+      document.getElementById("trashBackupModal").classList.add("hidden");
+    }
+
+    function closeTrashPreview() {
+      document.getElementById("trashPreviewCard").classList.add("hidden");
+    }
+
+    async function loadTrashItemsList() {
+      const tbody = document.getElementById("trashListTableBody");
+      tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-slate-400">Memuat daftar SOP di Sampah...</td></tr>`;
+
+      let serverItems = [];
+      if (gasUrl) {
+        try {
+          const res = await fetch(`${gasUrl}?action=trash_list&_t=${Date.now()}`);
+          const data = await res.json();
+          if (data && data.status === "ok" && Array.isArray(data.items)) {
+            serverItems = data.items;
+          }
+        } catch (e) {}
+      }
+
+      const localItems = getLocalTrashList();
+      const merged = [];
+      const seenOrig = new Set();
+
+      serverItems.forEach(it => {
+        merged.push({ ...it, source: "server" });
+        if (it.originalId) seenOrig.add(String(it.originalId));
+      });
+
+      localItems.forEach(it => {
+        if (!it.originalId || !seenOrig.has(String(it.originalId))) {
+          merged.push({ ...it, source: "local" });
+        }
+      });
+
+      currentTrashItems = merged;
+      renderTrashTable();
+    }
+
+    function renderTrashTable() {
+      const tbody = document.getElementById("trashListTableBody");
+      if (!currentTrashItems || currentTrashItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada SOP yang masuk ke Sampah.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = currentTrashItems.map(item => {
+        const dtLabel = item.deletedAt ? new Date(item.deletedAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-white">${escapeHtml(item.namaSop || "-")}</div>
+              <div class="text-[11px] text-slate-400 font-mono">${escapeHtml(item.nomorSop || "-")}</div>
+            </td>
+            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(item.subTim || "-")}</td>
+            <td class="py-2.5 px-3 text-slate-300">${Number(item.jumlahLangkah || 0)} langkah</td>
+            <td class="py-2.5 px-3 text-[11px] text-slate-400">
+              <div>${escapeHtml(item.deletedBy || "-")}</div>
+              <div>${escapeHtml(dtLabel)}</div>
+            </td>
+            <td class="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
+              <button type="button" onclick="previewTrashSop('${escapeAttr(item.trashId)}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition">
+                Pratinjau Isi
+              </button>
+              <button type="button" onclick="restoreSingleTrashSop('${escapeAttr(item.trashId)}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                Pulihkan
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function previewTrashSop(trashId) {
+      let item = currentTrashItems.find(x => x.trashId === trashId);
+      if (!item) return;
+
+      if (!item.payload && gasUrl && item.source === "server") {
+        try {
+          const res = await fetch(`${gasUrl}?action=trash_detail&trashId=${encodeURIComponent(trashId)}&_t=${Date.now()}`);
+          const data = await res.json();
+          if (data && data.status === "ok" && data.item) {
+            item = { ...item, ...data.item };
+          }
+        } catch (e) {}
+      }
+
+      const p = item.payload || {};
+      const actors = Array.isArray(p.actors) && p.actors.length ? p.actors.join(", ") : "-";
+      const steps = Array.isArray(p.steps) ? p.steps : [];
+      const stepsPreview = steps.length
+        ? `<ol class="list-decimal ml-4 space-y-0.5 text-[11px] text-slate-300">${steps.map(s => `<li>${escapeHtml(s.kegiatan || "")}</li>`).join("")}</ol>`
+        : `<div class="text-[11px] text-slate-400">Ringkasan langkah: ${Number(item.jumlahLangkah || 0)} langkah.</div>`;
+
+      document.getElementById("trashPreviewContent").innerHTML = `
+        <div><strong class="text-white">Nama SOP:</strong> ${escapeHtml(item.namaSop || "-")} <span class="text-slate-400">(${escapeHtml(item.nomorSop || "-")})</span></div>
+        <div><strong class="text-white">Sub-Tim:</strong> ${escapeHtml(item.subTim || "-")} &bull; <strong class="text-white">Pelaksana:</strong> ${escapeHtml(actors)}</div>
+        <div class="pt-1"><strong class="text-white">Daftar Langkah Kegiatan:</strong>${stepsPreview}</div>
+      `;
+      document.getElementById("trashPreviewCard").classList.remove("hidden");
+    }
+
+    async function restoreSingleTrashSop(trashId) {
+      const pwdInput = document.getElementById("restoreAdminPwdInput");
+      const pwdVal = pwdInput ? pwdInput.value.trim() : "";
+
+      if (!pwdVal) {
+        showToast("Masukkan Password Restore Admin terlebih dahulu sebelum memulihkan SOP.", "warn");
+        if (pwdInput) pwdInput.focus();
+        return;
+      }
+
+      const item = currentTrashItems.find(x => x.trashId === trashId);
+      if (!item) return;
+
+      const adminOperator = document.getElementById("operatorNameInput")?.value.trim() || "Admin";
+
+      if (gasUrl && item.source === "server") {
+        try {
+          const res = await fetch(gasUrl, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "restore",
+              trashId: trashId,
+              restorePwd: pwdVal,
+              restoredBy: adminOperator
+            })
+          });
+          const data = await res.json();
+          if (data.status === "unauthorized") {
+            showToast(data.message || "Password Restore Admin salah.", "error");
+            if (pwdInput) { pwdInput.focus(); pwdInput.select(); }
+            return;
+          }
+          if (data.status === "ok" && data.item) {
+            const restoredSop = {
+              ...(data.item.payload || {}),
+              id: data.item.id,
+              subTim: data.item.subTim,
+              nomorSop: data.item.nomorSop,
+              namaSop: data.item.namaSop,
+              unitKerja: data.item.unitKerja,
+              status: data.item.status || "Sedang Draf",
+              version: data.item.version || 1,
+              updatedBy: data.item.updatedBy,
+              updatedAt: data.item.updatedAt
+            };
+            upsertLocalSop(restoredSop);
+            removeLocalTrashItem(trashId);
+            currentTrashItems = currentTrashItems.filter(x => x.trashId !== trashId);
+            renderTrashTable();
+            renderDashboard();
+            showToast(data.message || "SOP berhasil dipulihkan.", "ok");
+            return;
+          }
+          showToast(data.message || "Gagal memulihkan SOP dari server.", "error");
+          return;
+        } catch (e) {
+          showToast("Gangguan jaringan saat memulihkan SOP dari server.", "error");
+          return;
+        }
+      }
+
+      if (pwdVal !== DEFAULT_CLIENT_RESTORE_PWD) {
+        showToast("Password Restore Admin salah (default: MUTASI2026).", "error");
+        if (pwdInput) { pwdInput.focus(); pwdInput.select(); }
+        return;
+      }
+
+      const p = JSON.parse(JSON.stringify(item.payload || {}));
+      const existsSame = sopList.some(s =>
+        (p.id && s.id === p.id) ||
+        (String(s.namaSop || "").trim().toLowerCase() === String(item.namaSop || "").trim().toLowerCase() && s.subTim === item.subTim)
+      );
+      const restoredId = existsSame ? ("SOP-RST-" + Date.now()) : (p.id || item.originalId || ("SOP-RST-" + Date.now()));
+      const restoredName = existsSame && !String(item.namaSop || "").startsWith("[DIPULIHKAN]")
+        ? "[DIPULIHKAN] " + (item.namaSop || "SOP")
+        : (item.namaSop || "SOP");
+
+      const restoredSop = {
+        ...p,
+        id: restoredId,
+        subTim: item.subTim || p.subTim || "Tim Mutasi",
+        nomorSop: item.nomorSop || p.nomorSop || "",
+        namaSop: restoredName,
+        unitKerja: item.unitKerja || p.unitKerja || "BIRO ORGANISASI DAN SUMBER DAYA MANUSIA",
+        status: "Sedang Draf",
+        version: 1,
+        updatedBy: adminOperator + " (Pulihan Sampah)",
+        updatedAt: new Date().toISOString()
+      };
+
+      upsertLocalSop(restoredSop);
+      removeLocalTrashItem(trashId);
+      currentTrashItems = currentTrashItems.filter(x => x.trashId !== trashId);
+      renderTrashTable();
+      renderDashboard();
+      showToast(existsSame
+        ? "SOP dipulihkan sebagai draf baru ([DIPULIHKAN]) agar tidak menimpa SOP aktif."
+        : "SOP berhasil dipulihkan ke daftar aktif.", "ok");
+    }
+
+    function downloadAdminJsonBackup() {
+      if (!isAdminMode) {
+        showToast("Backup JSON khusus Mode Admin.", "warn");
+        return;
+      }
+      const backupPack = {
+        exportedAt: new Date().toISOString(),
+        exportedBy: document.getElementById("operatorNameInput")?.value.trim() || "Admin",
+        totalSop: sopList.length,
+        sopList: sopList,
+        trashList: currentTrashItems.length ? currentTrashItems : getLocalTrashList()
+      };
+      const blob = new Blob([JSON.stringify(backupPack, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `Backup_SOP_Pokja_Mutasi_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Backup JSON (${sopList.length} SOP) berhasil diunduh.`, "ok");
+    }
+</script>
+
+  <!-- MODAL SAMPAH (PRATINJAU & RESTORE PER SOP DENGAN PASSWORD) & BACKUP DATA ADMIN -->
+  <div id="trashBackupModal" class="no-print hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px]">KHUSUS ADMIN</span>
+            Riwayat Sampah (Pratinjau & Restore Per SOP) & Backup Data
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Periksa isi SOP sebelum dipulihkan. Pemulihan bersifat satuan per SOP & wajib memasukkan Password Restore Admin agar tidak salah pulih.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadAdminJsonBackup()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            Backup JSON (.json)
+          </button>
+          <button type="button" onclick="closeTrashBackupModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">&times;</button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-slate-300">
+            <span class="font-semibold text-amber-300">Password Restore Admin</span> (default: <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">MUTASI2026</code>):
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="restoreAdminPwdInput" type="password" placeholder="Masukkan Password Restore..." class="bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none w-52" />
+            <button type="button" onclick="loadTrashItemsList()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Muat Ulang Sampah
+            </button>
+          </div>
+        </div>
+
+        <div id="trashPreviewCard" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-4 space-y-2 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="font-bold text-sky-300">Pratinjau Isi SOP Terhapus Sebelum Dipulihkan</span>
+            <button type="button" onclick="closeTrashPreview()" class="text-slate-400 hover:text-white text-xs">Tutup Pratinjau</button>
+          </div>
+          <div id="trashPreviewContent" class="text-slate-300 space-y-1.5 leading-relaxed"></div>
+        </div>
+
+        <div class="border border-slate-800 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3">Nama & Nomor SOP</th>
+                <th class="py-2.5 px-3">Sub-Tim</th>
+                <th class="py-2.5 px-3">Langkah</th>
+                <th class="py-2.5 px-3">Dihapus Oleh & Waktu</th>
+                <th class="py-2.5 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="trashListTableBody" class="divide-y divide-slate-800/80 text-slate-200">
+              <tr><td colspan="5" class="py-6 text-center text-slate-400">Membuka daftar sampah...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
